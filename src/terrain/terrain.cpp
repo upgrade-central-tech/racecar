@@ -276,6 +276,47 @@ void initialize_terrain(
         1
     );
 
+    // terrain data compute pass initialization
+    terrain.terrain_computed_data_buffer = engine::create_image(
+        VkExtent3D {
+            .width = 1024,
+            .height = 1024,
+            .depth = 1,
+        },
+        VK_FORMAT_R16G16B16A16_SFLOAT,
+        VK_IMAGE_TYPE_2D,
+        VK_SAMPLE_COUNT_1_BIT,
+        VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_STORAGE_BIT
+    );
+
+    terrain.terrain_computed_data_buffer_write_desc_set = engine::generate_descriptor_set(
+        {
+            VK_DESCRIPTOR_TYPE_STORAGE_IMAGE,
+        },
+        VK_SHADER_STAGE_COMPUTE_BIT
+    );
+
+    terrain.terrain_computed_data_buffer_read_desc_set = engine::generate_descriptor_set(
+        {
+            VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+        },
+        VK_SHADER_STAGE_COMPUTE_BIT | VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT |
+            VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT | VK_SHADER_STAGE_FRAGMENT_BIT
+    );
+
+    engine::update_descriptor_set_image(
+        terrain.terrain_computed_data_buffer_write_desc_set,
+        terrain.terrain_computed_data_buffer,
+        VK_IMAGE_LAYOUT_GENERAL,
+        0
+    );
+    engine::update_descriptor_set_image(
+        terrain.terrain_computed_data_buffer_read_desc_set,
+        terrain.terrain_computed_data_buffer,
+        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+        0
+    );
+
     terrain.gamestate_desc_set = prepass_info.gamestate_desc_set;
 
     try {
@@ -445,47 +486,6 @@ void initialize_terrain(
     engine::update_descriptor_set_sampler(
         terrain.sampler_desc_set,
         vulkan.global_samplers.linear_sampler,
-        0
-    );
-
-    // terrain data compute pass initialization
-    terrain.terrain_computed_data_buffer = engine::create_image(
-        VkExtent3D {
-            .width = 1024,
-            .height = 1024,
-            .depth = 1,
-        },
-        VK_FORMAT_R16G16B16A16_SFLOAT,
-        VK_IMAGE_TYPE_2D,
-        VK_SAMPLE_COUNT_1_BIT,
-        VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_STORAGE_BIT
-    );
-
-    terrain.terrain_computed_data_buffer_write_desc_set = engine::generate_descriptor_set(
-        {
-            VK_DESCRIPTOR_TYPE_STORAGE_IMAGE,
-        },
-        VK_SHADER_STAGE_COMPUTE_BIT
-    );
-
-    terrain.terrain_computed_data_buffer_read_desc_set = engine::generate_descriptor_set(
-        {
-            VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
-        },
-        VK_SHADER_STAGE_COMPUTE_BIT | VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT |
-            VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT | VK_SHADER_STAGE_FRAGMENT_BIT
-    );
-
-    engine::update_descriptor_set_image(
-        terrain.terrain_computed_data_buffer_write_desc_set,
-        terrain.terrain_computed_data_buffer,
-        VK_IMAGE_LAYOUT_GENERAL,
-        0
-    );
-    engine::update_descriptor_set_image(
-        terrain.terrain_computed_data_buffer_read_desc_set,
-        terrain.terrain_computed_data_buffer,
-        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
         0
     );
 
