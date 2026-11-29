@@ -139,6 +139,14 @@ endif()
 
 set(SHADER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/shaders")
 
+get_filename_component(RACECAR_BINARY_PARENT_DIR "${CMAKE_CURRENT_BINARY_DIR}" DIRECTORY)
+if (NOT RACECAR_BINARY_PARENT_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    message(WARNING
+        "racecar loads assets relative to its working directory as ../shaders, ../assets and ../presets, "
+        "so the build directory must be a direct child of ${CMAKE_CURRENT_SOURCE_DIR} (e.g. build/)."
+    )
+endif()
+
 find_program(RACECAR_SLANGC NAMES slangc
     HINTS "${CMAKE_CURRENT_SOURCE_DIR}/../slang/bin"
 )
@@ -240,8 +248,10 @@ if (RACECAR_SLANGC)
 
     add_custom_target(shaders DEPENDS ${RACECAR_SHADER_OUTPUTS})
 else()
-    message(WARNING "slangc not found; shaders will not be compiled automatically")
-    set(SLANG_LAYOUT_CHECK_ENABLE OFF)
+    message(FATAL_ERROR
+        "slangc not found. Install the Slang SDK and put slangc on PATH, place it in "
+        "${CMAKE_CURRENT_SOURCE_DIR}/../slang/bin, or configure with -DRACECAR_SLANGC=<path to slangc>."
+    )
 endif()
 
 include(FetchContent)
@@ -277,6 +287,10 @@ function(racecar_configure_target TARGET)
     else()
         target_compile_definitions(${TARGET} PRIVATE RACECAR_RAY_TRACING=0)
     endif()
+
+    target_compile_definitions(${TARGET} PRIVATE
+        RACECAR_WORKING_DIR="${CMAKE_CURRENT_BINARY_DIR}"
+    )
 
     if (RACECAR_ENABLE_DEV)
         target_compile_definitions(${TARGET} PRIVATE RACECAR_DEV=1)

@@ -5,6 +5,7 @@
 #include <SDL3/SDL_main.h>
 
 #include <cstdlib>
+#include <filesystem>
 
 /// Ideally we pass this in as a flag when running the program.
 static constexpr bool USE_FULLSCREEN = true;
@@ -12,6 +13,7 @@ static constexpr bool USE_FULLSCREEN = true;
 int main( int, char*[] )
 {
     try {
+        std::filesystem::current_path( RACECAR_WORKING_DIR );
         racecar::run( USE_FULLSCREEN );
     } catch ( const racecar::Exception& ex ) {
         racecar::log::error( "[RACECAR] {}", ex.what( ) );

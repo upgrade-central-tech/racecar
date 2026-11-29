@@ -6,8 +6,12 @@
 
 #include <SDL3/SDL_vulkan.h>
 
+#include <array>
 #include <cstdio>
+#include <cstring>
 #include <format>
+#include <string>
+#include <vector>
 
 namespace racecar::vk {
 
@@ -130,6 +134,123 @@ vkb::Instance create_instance( )
     return instance_ret.value( );
 }
 
+#if RACECAR_RAY_TRACING
+constexpr std::array<const char*, 4> RAY_TRACING_EXTENSIONS = {
+    VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME,
+    VK_KHR_RAY_TRACING_PIPELINE_EXTENSION_NAME,
+    VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME,
+    VK_KHR_RAY_QUERY_EXTENSION_NAME,
+};
+
+std::vector<std::string> get_missing_ray_tracing_support( VkPhysicalDevice physical_device )
+{
+    uint32_t extension_count = 0;
+    vkEnumerateDeviceExtensionProperties( physical_device, nullptr, &extension_count, nullptr );
+    std::vector<VkExtensionProperties> extensions( extension_count );
+    vkEnumerateDeviceExtensionProperties(
+        physical_device,
+        nullptr,
+        &extension_count,
+        extensions.data( )
+    );
+
+    std::vector<std::string> missing;
+    for ( const char* required : RAY_TRACING_EXTENSIONS ) {
+        bool found = false;
+        for ( const VkExtensionProperties& extension : extensions ) {
+            if ( std::strcmp( extension.extensionName, required ) == 0 ) {
+                found = true;
+                break;
+            }
+        }
+
+        if ( !found ) {
+            missing.emplace_back( required );
+        }
+    }
+
+    if ( !missing.empty( ) ) {
+        return missing;
+    }
+
+    VkPhysicalDeviceRayQueryFeaturesKHR ray_query_features = {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR,
+        .pNext = nullptr,
+    };
+    VkPhysicalDeviceRayTracingPipelineFeaturesKHR rt_pipeline_features = {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_FEATURES_KHR,
+        .pNext = &ray_query_features,
+    };
+    VkPhysicalDeviceAccelerationStructureFeaturesKHR as_features = {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR,
+        .pNext = &rt_pipeline_features,
+    };
+    VkPhysicalDeviceFeatures2 features = {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+        .pNext = &as_features,
+    };
+    vkGetPhysicalDeviceFeatures2( physical_device, &features );
+
+    if ( !as_features.accelerationStructure ) {
+        missing.emplace_back( "accelerationStructure" );
+    }
+    if ( !as_features.accelerationStructureCaptureReplay ) {
+        missing.emplace_back( "accelerationStructureCaptureReplay" );
+    }
+    if ( !rt_pipeline_features.rayTracingPipeline ) {
+        missing.emplace_back( "rayTracingPipeline" );
+    }
+    if ( !ray_query_features.rayQuery ) {
+        missing.emplace_back( "rayQuery" );
+    }
+
+    return missing;
+}
+
+void check_ray_tracing_support( VkInstance instance )
+{
+    uint32_t device_count = 0;
+    vkEnumeratePhysicalDevices( instance, &device_count, nullptr );
+    std::vector<VkPhysicalDevice> physical_devices( device_count );
+    vkEnumeratePhysicalDevices( instance, &device_count, physical_devices.data( ) );
+
+    bool any_supported = false;
+    for ( VkPhysicalDevice physical_device : physical_devices ) {
+        VkPhysicalDeviceProperties properties;
+        vkGetPhysicalDeviceProperties( physical_device, &properties );
+
+        std::vector<std::string> missing = get_missing_ray_tracing_support( physical_device );
+        if ( missing.empty( ) ) {
+            any_supported = true;
+            log::info( "[Vulkan] Ray tracing supported on \"{}\"", properties.deviceName );
+            continue;
+        }
+
+        std::string missing_list;
+        for ( const std::string& name : missing ) {
+            if ( !missing_list.empty( ) ) {
+                missing_list += ", ";
+            }
+            missing_list += name;
+        }
+
+        log::warn(
+            "[Vulkan] Ray tracing not supported on \"{}\" (missing: {})",
+            properties.deviceName,
+            missing_list
+        );
+    }
+
+    if ( !any_supported ) {
+        throw Exception(
+            "[Vulkan] No GPU supports ray tracing, but RACECAR was built with "
+            "RACECAR_ENABLE_RAY_TRACING=ON. Reconfigure with -DRACECAR_ENABLE_RAY_TRACING=OFF "
+            "to run without it."
+        );
+    }
+}
+#endif // RACECAR_RAY_TRACING
+
 /// Picks a physical device with a preference for a discrete GPU, and then creates a logical
 /// device with one queue enabled from each available queue family.
 vkb::Device pick_and_create_device( )
@@ -156,7 +277,10 @@ vkb::Device pick_and_create_device( )
         .rayQuery = VK_TRUE,
     };
 
+    check_ray_tracing_support( vulkan.instance );
     log::info( "[Vulkan] Enabling ray tracing" );
+#else
+    log::info( "[Vulkan] Ray tracing disabled (built with RACECAR_ENABLE_RAY_TRACING=OFF)" );
 #endif // RACECAR_RAY_TRACING
 
     VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR compute_derivatives_features = {
