@@ -121,19 +121,17 @@ float3 ImportanceSampleGGX( float2 Xi, float3 N, float roughness )
 }
 
 [shader( "compute" )]
-[numthreads( 8, 8, 8 )]
+[numthreads( 8, 8, 1 )]
 void cs_bake_atmosphere( uint3 thread_id: SV_DispatchThreadID )
 {
     // Thread XY represents a direction.
     uint2 pixel = thread_id.xy;
-    uint face = thread_id.z;
 
     float u = ( float( pixel.x ) + 0.5f ) / HARDCODED_OCTAHEDRAL_SIZE;
     float v = ( float( pixel.y ) + 0.5f ) / HARDCODED_OCTAHEDRAL_SIZE;
 
     float3 view_direction = oct_decode( float2( u, v ) );
 
-    // Insert the work to actually derive a 3D global direction from pixel and face
     float3 sky_color = get_sky_color( view_direction, 0.0f );
 
     float3 origin = float3( 0.0f );
@@ -160,7 +158,7 @@ void cs_bake_atmosphere( uint3 thread_id: SV_DispatchThreadID )
 }
 
 [shader( "compute" )]
-[numthreads( 8, 8, 8 )]
+[numthreads( 8, 8, 1 )]
 void cs_bake_atmosphere_mips( uint3 thread_id: SV_DispatchThreadID )
 {
     uint2 pixel = thread_id.xy;

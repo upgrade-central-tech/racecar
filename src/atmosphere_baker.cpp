@@ -18,6 +18,13 @@ static constexpr std::string_view
 static const uint32_t mip0_size = 512;
 static const uint32_t mip_levels = 5;
 
+// we don't bounds check in the mipgen shader
+// so we need to make sure every mip is a multiple of the 8x8 group size
+static_assert(
+    ( mip0_size >> ( mip_levels - 1 ) ) % 8 == 0,
+    "smallest IBL mip must be a multiple of the group size"
+);
+
 void initialize_atmosphere_baker(
     AtmosphereBaker& atms_baker,
     const volumetric::Volumetric& volumetric,
@@ -161,7 +168,7 @@ void compute_octahedral_sky( AtmosphereBaker& atms_baker, engine::TaskList& task
     const engine::Image& octahedral_sky = atms_baker.octahedral_sky;
 
     uint32_t x_groups = ( static_cast<uint32_t>( octahedral_sky.image_extent.width ) + 7 ) / 8;
-    uint32_t y_groups = ( static_cast<uint32_t>( octahedral_sky.image_extent.width ) + 7 ) / 8;
+    uint32_t y_groups = ( static_cast<uint32_t>( octahedral_sky.image_extent.height ) + 7 ) / 8;
 
     engine::ComputeTask cs_bake_atmosphere_task = {
         atms_baker.cs_bake_atmosphere_pipeline,
