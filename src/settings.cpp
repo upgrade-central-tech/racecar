@@ -109,7 +109,7 @@ std::array<Setting, (size_t)RacecarSettings::RACECAR_SETTINGS_LENGTH> settings {
         .validate = &validate_aa,
         .options = AA_OPTIONS,
         .option_count = (int)std::size( AA_OPTIONS ),
-        .desired = (int)AAMode::NONE,
+        .desired = (int)AAMode::TAA,
         .fallback = (int)AAMode::NONE,
     }, // AA_MODE
 
@@ -179,13 +179,13 @@ std::array<Setting, (size_t)RacecarSettings::RACECAR_SETTINGS_LENGTH> settings {
 
     Setting { .desired = 0 }, // CONTROL_LOCK
 
-    Setting { .desired = 0 }, // AUTODRIVE
+    Setting { .desired = 1 }, // AUTODRIVE
 
     Setting {
         .min = 0.0f,
         .max = 80.0f,
-        .desired_float = 40.0f,
-        .fallback_float = 40.0f,
+        .desired_float = 50.0f,
+        .fallback_float = 50.0f,
     }, // AUTODRIVE_TARGET_SPEED
 };
 

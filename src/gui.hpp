@@ -43,7 +43,7 @@ struct Gui {
 
     struct DemoData {
         bool enable_translation = false;
-        bool enable_racing_camera = false;
+        bool enable_racing_camera = true;
         bool enable_unlocked_camera = false;
         bool rotate_on = false;
         float rotate_speed = 0.005f;
