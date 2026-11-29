@@ -5,12 +5,10 @@
 
 layout( binding = 2, set = 0 ) ConstantBuffer<TerrainData> terrain_data;
 
-layout( binding = 0, set = 1 ) SamplerState linear_sampler;
-
-layout( binding = 0, set = 2 ) ConstantBuffer<GameStateBuffer> gamestate_data;
+layout( binding = 0, set = 1 ) ConstantBuffer<GameStateBuffer> gamestate_data;
 
 // height, normal.xz, road distance
-layout( binding = 0, set = 3 ) RWTexture2D<float4> terrain_computed_data;
+layout( binding = 0, set = 2 ) RWTexture2D<float4> terrain_computed_data;
 
 float dist_sq_to_segment( float2 a, float2 b )
 {
@@ -77,14 +75,11 @@ float dist_to_spline( float3 position, float3[ROAD_NUM_POINTS] spline_positions,
     return sqrt( min_dist_sq );
 }
 
-float terrain_height( float3 base_position, float2 scroll, float3[ROAD_NUM_POINTS] spline_positions,
-    SamplerState linear_sampler, float3 world_position, float road_width, float blend_width )
+float terrain_height( float3 base_position, float2 scroll, float road_dist, float road_width, float blend_width )
 {
-    float2 layer_uv = terrain_layer_uv( base_position, scroll );
     float2 world_uv_unwrapped = terrain_world_uv_unwrapped( base_position, scroll );
 
-    float dist = dist_to_spline( base_position, spline_positions, world_position );
-    float layer = terrain_road_layer( dist, road_width, blend_width );
+    float layer = terrain_road_layer( road_dist, road_width, blend_width );
 
     float ridge = perlin_noise3D(
                       float3( world_uv_unwrapped.x * 0.5f, 0.0f, world_uv_unwrapped.y * 0.5f ) )
@@ -94,49 +89,63 @@ float terrain_height( float3 base_position, float2 scroll, float3[ROAD_NUM_POINT
     return TERRAIN_HEIGHT_AMPLITUDE * layer * ridge;
 }
 
-float3 terrain_height_normal( float3 base_position, float3 world_position, float2 scroll, float3[ROAD_NUM_POINTS] spline_positions,
-    SamplerState linear_sampler, float epsilon, float road_width, float blend_width )
-{
-    float3 dx = float3( epsilon, 0.0f, 0.0f );
-    float3 dz = float3( 0.0f, 0.0f, epsilon );
+static const int TERRAIN_DATA_TILE_SIZE = 8;
+static const int TERRAIN_DATA_OVERCAST_SIZE = TERRAIN_DATA_TILE_SIZE + 2;
+static const int TERRAIN_DATA_OVERCAST_COUNT = TERRAIN_DATA_OVERCAST_SIZE * TERRAIN_DATA_OVERCAST_SIZE;
 
-    float height_x0 = terrain_height( base_position - dx, scroll, spline_positions, linear_sampler, world_position, road_width, blend_width );
-    float height_x1 = terrain_height( base_position + dx, scroll, spline_positions, linear_sampler, world_position, road_width, blend_width );
-    float height_z0 = terrain_height( base_position - dz, scroll, spline_positions, linear_sampler, world_position, road_width, blend_width );
-    float height_z1 = terrain_height( base_position + dz, scroll, spline_positions, linear_sampler, world_position, road_width, blend_width );
-
-    float3 tangent_x = float3( 2.0f * epsilon, height_x1 - height_x0, 0.0f );
-    float3 tangent_z = float3( 0.0f, height_z1 - height_z0, 2.0f * epsilon );
-
-    return normalize( cross( tangent_z, tangent_x ) );
-}
+groupshared float shared_height[TERRAIN_DATA_OVERCAST_COUNT];
+groupshared float shared_road_dist[TERRAIN_DATA_OVERCAST_COUNT];
 
 [shader( "compute" )]
-[numthreads( 8, 8, 1 )]
-void cs_terrain_data_compute( uint3 thread_id: SV_DispatchThreadID )
+[numthreads( TERRAIN_DATA_TILE_SIZE, TERRAIN_DATA_TILE_SIZE, 1 )]
+void cs_terrain_data_compute( uint3 thread_id: SV_DispatchThreadID, uint3 group_id: SV_GroupID,
+    uint3 group_thread_id: SV_GroupThreadID, uint group_index: SV_GroupIndex )
 {
     uint width, height;
     terrain_computed_data.GetDimensions( width, height );
 
-    if ( thread_id.x >= width || thread_id.y >= height ) {
-        return;
-    }
-
-    float2 uv = ( float2( thread_id.xy ) + 0.5f ) / float2( width, height );
-    float2 world_xz = ( uv - 0.5f ) * ( 2.0f * TERRAIN_HALF_WIDTH );
-    float3 base_position = float3( world_xz.x, 0.0f, world_xz.y );
+    float2 texel_size = ( 2.0f * TERRAIN_HALF_WIDTH ) / float2( width, height );
 
     float2 scroll = terrain_data.terrain_data1.xy;
     float3 car_position = gamestate_data.world_position.xyz;
     float road_width = terrain_data.packed_floats1.x;
     float blend_width = terrain_data.packed_floats1.y;
-    float normal_epsilon = terrain_data.packed_floats1.z;
 
-    float terrain_y = terrain_height( base_position, scroll, gamestate_data.spline_positions,
-        linear_sampler, car_position, road_width, blend_width );
-    float3 normal = terrain_height_normal( base_position, car_position, scroll,
-        gamestate_data.spline_positions, linear_sampler, normal_epsilon, road_width, blend_width );
-    float road_dist = dist_to_spline( base_position, gamestate_data.spline_positions, car_position );
+    int2 overcast_origin = int2( group_id.xy ) * TERRAIN_DATA_TILE_SIZE - 1;
 
-    terrain_computed_data[thread_id.xy] = float4( terrain_y, normal.x, normal.z, road_dist );
+    for ( uint i = group_index; i < TERRAIN_DATA_OVERCAST_COUNT; i += TERRAIN_DATA_TILE_SIZE * TERRAIN_DATA_TILE_SIZE )
+    {
+        int2 texel = overcast_origin + int2( i % TERRAIN_DATA_OVERCAST_SIZE, i / TERRAIN_DATA_OVERCAST_SIZE );
+        float2 world_xz = ( float2( texel ) + 0.5f ) * texel_size - TERRAIN_HALF_WIDTH;
+        float3 base_position = float3( world_xz.x, 0.0f, world_xz.y );
+
+        float road_dist
+            = dist_to_spline( base_position, gamestate_data.spline_positions, car_position );
+
+        shared_road_dist[i] = road_dist;
+        shared_height[i]
+            = terrain_height( base_position, scroll, road_dist, road_width, blend_width );
+    }
+
+    // syncthreads
+    GroupMemoryBarrierWithGroupSync();
+
+    if ( thread_id.x >= width || thread_id.y >= height ) {
+        return;
+    }
+
+    int2 local = int2( group_thread_id.xy ) + 1;
+    int idx = local.y * TERRAIN_DATA_OVERCAST_SIZE + local.x;
+
+    float height_x0 = shared_height[idx - 1];
+    float height_x1 = shared_height[idx + 1];
+    float height_z0 = shared_height[idx - TERRAIN_DATA_OVERCAST_SIZE];
+    float height_z1 = shared_height[idx + TERRAIN_DATA_OVERCAST_SIZE];
+
+    float3 tangent_x = float3( 2.0f * texel_size.x, height_x1 - height_x0, 0.0f );
+    float3 tangent_z = float3( 0.0f, height_z1 - height_z0, 2.0f * texel_size.y );
+    float3 normal = normalize( cross( tangent_z, tangent_x ) );
+
+    terrain_computed_data[thread_id.xy]
+        = float4( shared_height[idx], normal.x, normal.z, shared_road_dist[idx] );
 }

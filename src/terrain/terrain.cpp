@@ -494,7 +494,6 @@ void initialize_terrain(
     terrain.terrain_compute_data_pipeline = engine::create_compute_pipeline(
         {
             terrain.prepass_uniform_desc_set.layouts[0],
-            terrain.sampler_desc_set.layouts[0],
             terrain.gamestate_desc_set->layouts[0],
             terrain.terrain_computed_data_buffer_write_desc_set.layouts[0],
         },
@@ -507,7 +506,6 @@ void initialize_terrain(
         .descriptor_sets =
             {
                 &terrain.prepass_uniform_desc_set,
-                &terrain.sampler_desc_set,
                 terrain.gamestate_desc_set,
                 &terrain.terrain_computed_data_buffer_write_desc_set,
             },
