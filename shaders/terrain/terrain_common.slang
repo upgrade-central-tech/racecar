@@ -19,6 +19,40 @@ float2 terrain_data_uv( float3 world_position )
     return world_position.xz / ( 2.0f * TERRAIN_HALF_WIDTH ) + 0.5f;
 }
 
+struct TerrainSample {
+    float height;
+    float3 normal;
+    float road_dist;
+};
+
+TerrainSample sample_terrain_data(
+    Texture2D<float4> terrain_computed_data, SamplerState linear_sampler, float3 world_position )
+{
+    float4 data = terrain_computed_data.SampleLevel(
+        linear_sampler, terrain_data_uv( world_position ), 0 );
+
+    TerrainSample terrain_sample;
+    terrain_sample.height = data.r;
+    terrain_sample.normal = normalize(
+        float3( data.g, sqrt( saturate( 1.0f - data.g * data.g - data.b * data.b ) ), data.b ) );
+    terrain_sample.road_dist = data.a;
+    return terrain_sample;
+}
+
+float terrain_road_layer( float road_dist, float road_width, float blend_width )
+{
+    return saturate( smoothstep( road_width, road_width + blend_width, road_dist ) );
+}
+
+float terrain_tessellation_weight_from_dist(
+    float road_dist, float road_width, float blend_width, float padding )
+{
+    return ( 1.0f
+               - saturate( smoothstep( road_width + blend_width * 0.5f + padding,
+                   road_width + blend_width + padding, road_dist ) ) )
+        * step( road_width - padding, road_dist );
+}
+
 static const float TERRAIN_TRIPLANAR_SHARPNESS = 4.0f;
 
 static const float2x2 TERRAIN_GRASS_TANGENT_FRAME = float2x2( 0.0f, 1.0f, 1.0f, 0.0f );
@@ -242,7 +276,7 @@ float terrain_height( float3 base_position, float2 scroll, float3[ROAD_NUM_POINT
     float2 world_uv_unwrapped = terrain_world_uv_unwrapped( base_position, scroll );
 
     float dist = dist_to_spline( base_position, spline_positions, world_position );
-    float layer = saturate( smoothstep( road_width, road_width + blend_width, dist ) );
+    float layer = terrain_road_layer( dist, road_width, blend_width );
 
     float ridge = perlin_noise3D(
                       float3( world_uv_unwrapped.x * 0.5f, 0.0f, world_uv_unwrapped.y * 0.5f ) )
@@ -263,7 +297,7 @@ float3 terrain_displace( float3 base_position, float3 world_position, float2 scr
 float terrain_tessellation_weight( float3 base_position, float3 world_position, float3[ROAD_NUM_POINTS] spline_positions, float road_width, float blend_width, float padding )
 {
     float dist = dist_to_spline( base_position, spline_positions, world_position );
-    return ( 1.0f - saturate( smoothstep( road_width + blend_width * 0.5f + padding, road_width + blend_width + padding, dist ) ) ) * step( road_width - padding, dist );
+    return terrain_tessellation_weight_from_dist( dist, road_width, blend_width, padding );
 }
 
 float3 terrain_height_normal( float3 base_position, float3 world_position, float2 scroll, float3[ROAD_NUM_POINTS] spline_positions,
@@ -313,7 +347,7 @@ struct TerrainSurface {
 
 TerrainSurface terrain_evaluate_surface( float3 position, float3 vertex_normal, float2 scroll,
     TerrainUVs uvs, float snowness, float wetness_toggle, TerrainMaps maps,
-    TerrainGradients gradients, float3[ROAD_NUM_POINTS] spline_positions, float4 gamestate_world_position, float road_width, float blend_width )
+    TerrainGradients gradients, float road_dist, float road_width, float blend_width )
 {
     float2 layer_uv = uvs.layer_uv;
     float2 world_uv_unwrapped = uvs.world_uv_unwrapped;
@@ -340,8 +374,7 @@ TerrainSurface terrain_evaluate_surface( float3 position, float3 vertex_normal, 
     // Material property gather
     // R - Asphalt
     // G - Grass/Terrain mask
-    float road_dist = dist_to_spline( position, spline_positions, gamestate_world_position.xyz );
-    float layer = saturate( smoothstep( road_width, road_width + blend_width, road_dist ) );
+    float layer = terrain_road_layer( road_dist, road_width, blend_width );
     float2 layers = float2( 1.0 - layer, layer );
 
     TerrainTriplanar triplanar

@@ -68,6 +68,7 @@ void create_descriptor_sets( TerrainRayTracingInfo* info )
     info->texture_desc_set = engine::generate_descriptor_set(
         {
             VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, // layer_test_mask
+            VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, // terrain computed data
         },
         VK_SHADER_STAGE_COMPUTE_BIT
     );
@@ -94,6 +95,12 @@ void create_descriptor_sets( TerrainRayTracingInfo* info )
         *info->layer_mask,
         VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
         0
+    );
+    engine::update_descriptor_set_image(
+        info->texture_desc_set,
+        info->terrain->terrain_computed_data_buffer,
+        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+        1
     );
 
     engine::update_descriptor_set_sampler(
@@ -173,6 +180,7 @@ void create_shading_desc_set(
             VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, // asphalt albedo + roughness
             VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, // asphalt normal + ao
             VK_DESCRIPTOR_TYPE_SAMPLER, // linear sampler
+            VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, // terrain computed data
         },
         VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_COMPUTE_BIT | VK_SHADER_STAGE_RAYGEN_BIT_KHR
     );
@@ -220,6 +228,13 @@ void create_shading_desc_set(
         info->shading_desc_set,
         vulkan.global_samplers.linear_sampler,
         7
+    );
+
+    engine::update_descriptor_set_image(
+        info->shading_desc_set,
+        terrain.terrain_computed_data_buffer,
+        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+        8
     );
 }
 

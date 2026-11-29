@@ -328,6 +328,7 @@ void initialize_terrain(
                 terrain.prepass_sampler_desc_set.layouts[0],
                 terrain.prepass_lut_desc_set.layouts[0],
                 terrain.gamestate_desc_set->layouts[0],
+                terrain.terrain_computed_data_buffer_read_desc_set.layouts[0],
             },
             {
                 VK_FORMAT_R16G16B16A16_SFLOAT, // POSITION
@@ -358,6 +359,7 @@ void initialize_terrain(
             terrain.prepass_sampler_desc_set.layouts[0],
             terrain.prepass_lut_desc_set.layouts[0],
             terrain.gamestate_desc_set->layouts[0],
+            terrain.terrain_computed_data_buffer_read_desc_set.layouts[0],
         },
         {
             VK_FORMAT_R16G16B16A16_SFLOAT, // SWAPCHAIN
@@ -615,7 +617,11 @@ void draw_terrain_prepass(
         }
     );
 
-    engine::add_cs_task( task_list, terrain.terrain_data_compute_task );
+    engine::add_cs_task(
+        task_list,
+        terrain.terrain_data_compute_task,
+        "Terrain Data Compute Task"
+    );
 
     engine::add_pipeline_barrier(
         task_list,
@@ -656,6 +662,7 @@ void draw_terrain_prepass(
                 &terrain.prepass_sampler_desc_set,
                 &terrain.prepass_lut_desc_set,
                 terrain.gamestate_desc_set,
+                &terrain.terrain_computed_data_buffer_read_desc_set,
             },
         .pipeline = terrain.terrain_prepass_pipeline,
     } );
@@ -733,6 +740,7 @@ void draw_terrain_wireframe(
                 &terrain.prepass_sampler_desc_set,
                 &terrain.prepass_lut_desc_set,
                 terrain.gamestate_desc_set,
+                &terrain.terrain_computed_data_buffer_read_desc_set,
             },
         .pipeline = terrain.terrain_wireframe_pipeline,
     } );

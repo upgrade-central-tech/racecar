@@ -58,6 +58,8 @@ layout( binding = 1, set = 3 ) Texture2D<float> terrain_noise;
 
 layout( binding = 0, set = 4 ) ConstantBuffer<GameStateBuffer> gamestate_data;
 
+layout( binding = 0, set = 5 ) Texture2D<float4> terrain_computed_data;
+
 [shader( "vertex" )]
 VertexOutput vs_main( VertexInput input )
 {
@@ -80,7 +82,8 @@ float tess_factor( float3 p, float padding )
 {
     float dist = distance( p, camera_buffer_data.camera_pos.xyz );
     float f = lerp( 32.0, 2.0, saturate( dist / 100.0 ) );
-    float r = lerp( 2.0, 32.0, terrain_tessellation_weight( p, gamestate_data.world_position.xyz, gamestate_data.spline_positions, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y, padding ) );
+    float road_dist = sample_terrain_data( terrain_computed_data, linear_sampler, p ).road_dist;
+    float r = lerp( 2.0, 32.0, terrain_tessellation_weight_from_dist( road_dist, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y, padding ) );
     return max( f, r );
 }
 
@@ -203,9 +206,9 @@ DomainOutput ts_eval_main(
     float2 t = patch[0].uv * ( 1 - uv.x ) * ( 1 - uv.y ) + patch[1].uv * ( uv.x ) * ( 1 - uv.y )
         + patch[3].uv * ( uv.x ) * ( uv.y ) + patch[2].uv * ( 1 - uv.x ) * ( uv.y );
 
-    float2 uv_scrolling_offset = terrain_data.terrain_data1.xy;
-    float3 n = terrain_height_normal( p, gamestate_data.world_position.xyz, uv_scrolling_offset, gamestate_data.spline_positions, linear_sampler, terrain_data.packed_floats1.z, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y );
-    p = terrain_displace( p, gamestate_data.world_position.xyz, uv_scrolling_offset, gamestate_data.spline_positions, linear_sampler, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y );
+    TerrainSample terrain_sample = sample_terrain_data( terrain_computed_data, linear_sampler, p );
+    float3 n = terrain_sample.normal;
+    p.y = terrain_sample.height;
 
     outVal.sv_position = mul( camera_buffer_data.mvp, float4( p, 1.0 ) );
     outVal.position = p;
@@ -266,8 +269,10 @@ FragmentOutput fs_main( DomainOutput in )
     gradients.position_ddx = ddx( world_position );
     gradients.position_ddy = ddy( world_position );
 
+    float road_dist = sample_terrain_data( terrain_computed_data, linear_sampler, world_position ).road_dist;
+
     TerrainSurface surface = terrain_evaluate_surface( world_position, normal,
-        uv_scrolling_offset, uvs, snowness, wetness_toggle, get_terrain_maps(), gradients, gamestate_data.spline_positions, gamestate_data.world_position, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y );
+        uv_scrolling_offset, uvs, snowness, wetness_toggle, get_terrain_maps(), gradients, road_dist, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y );
 
     float3 mixed_albedo = surface.albedo;
     float3 mixed_normal = surface.normal;

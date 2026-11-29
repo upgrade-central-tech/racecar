@@ -102,6 +102,7 @@ layout( binding = 4, set = 6 ) Texture2D<float4> terrain_grass_normal_ao;
 layout( binding = 5, set = 6 ) Texture2D<float4> terrain_asphalt_albedo_roughness;
 layout( binding = 6, set = 6 ) Texture2D<float4> terrain_asphalt_normal_ao;
 layout( binding = 7, set = 6 ) SamplerState terrain_linear_sampler;
+layout( binding = 8, set = 6 ) Texture2D<float4> terrain_computed_data;
 #endif // RACECAR_RAY_TRACING
 
 #define USE_GLINTS 0
@@ -192,14 +193,14 @@ float3 shade_terrain_hit( float3 world_position, float3 ray_dir )
     float snowness = terrain_data.terrain_data0.z;
     float wetness_toggle = terrain_data.terrain_data0.y;
 
-    float3 base_position = float3( world_position.x, 0.0f, world_position.z );
-    float3 vertex_normal = terrain_height_normal(
-        base_position, gamestate_data.world_position.xyz, scroll, gamestate_data.spline_positions, terrain_linear_sampler, terrain_data.packed_floats1.z, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y );
+    TerrainSample terrain_sample
+        = sample_terrain_data( terrain_computed_data, terrain_linear_sampler, world_position );
+    float3 vertex_normal = terrain_sample.normal;
 
     TerrainUVs uvs = terrain_compute_uvs( world_position, scroll );
 
     TerrainSurface surface = terrain_evaluate_surface( world_position, vertex_normal, scroll, uvs,
-        snowness, wetness_toggle, get_terrain_maps(), terrain_no_gradients(), gamestate_data.spline_positions, gamestate_data.world_position, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y );
+        snowness, wetness_toggle, get_terrain_maps(), terrain_no_gradients(), terrain_sample.road_dist, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y );
 
     float3 albedo = surface.albedo;
     float roughness = surface.roughness;

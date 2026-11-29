@@ -424,9 +424,6 @@ void run( bool use_fullscreen )
         },
         "Update Car TLAS"
     );
-
-    add_terrain_rt_displace_pass( terrain_rt, task_list );
-    add_terrain_rt_build_pass( terrain_rt, task_list );
 #endif // RACECAR_RAY_TRACING
 
     // Once all of the essential buffers are setup (GBuffer + Screen buffers), we run a pipeline
@@ -481,6 +478,11 @@ void run( bool use_fullscreen )
     // Add draw tasks for terrain to its own terrain_prepass_task (submitted internally), and to
     // depth_prepass_ms
     geometry::draw_terrain_prepass( test_terrain, depth_prepass_ms, task_list );
+
+#if RACECAR_RAY_TRACING
+    add_terrain_rt_displace_pass( terrain_rt, task_list );
+    add_terrain_rt_build_pass( terrain_rt, task_list );
+#endif // RACECAR_RAY_TRACING
 
 #if RACECAR_DEV
     geometry::draw_terrain_wireframe( test_terrain, task_list, screen_color );
