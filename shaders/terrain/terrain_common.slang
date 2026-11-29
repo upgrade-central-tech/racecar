@@ -11,6 +11,14 @@ static const float TERRAIN_WORLD_SCALE = 0.05f;
 
 static const float TERRAIN_HEIGHT_AMPLITUDE = 2.0f;
 
+// TERRAIN_HALF_WIDTH in terrain.hpp
+static const float TERRAIN_HALF_WIDTH = 500.0f;
+
+float2 terrain_data_uv( float3 world_position )
+{
+    return world_position.xz / ( 2.0f * TERRAIN_HALF_WIDTH ) + 0.5f;
+}
+
 static const float TERRAIN_TRIPLANAR_SHARPNESS = 4.0f;
 
 static const float2x2 TERRAIN_GRASS_TANGENT_FRAME = float2x2( 0.0f, 1.0f, 1.0f, 0.0f );

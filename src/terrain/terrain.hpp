@@ -6,7 +6,9 @@
 #include "../engine/task_list.hpp"
 #include "../engine/ub_data.hpp"
 #include "../engine/uniform_buffer.hpp"
+#include "engine/compute_task.hpp"
 #include "engine/descriptor_set.hpp"
+#include "engine/image.h"
 #include "engine/pipeline.hpp"
 
 namespace racecar::gui {
@@ -72,6 +74,14 @@ struct Terrain {
     std::vector<uint32_t> indices;
     geometry::GPUMeshBuffers mesh_buffers;
 
+    // terrain data compute
+    engine::Image terrain_computed_data_buffer; // height, normal.xz, road_dist
+    engine::DescriptorSet terrain_computed_data_buffer_read_desc_set;
+    engine::DescriptorSet terrain_computed_data_buffer_write_desc_set;
+    engine::Pipeline terrain_compute_data_pipeline;
+    engine::ComputeTask terrain_data_compute_task;
+
+    // terrian prepass
     engine::DescriptorSet prepass_uniform_desc_set;
     engine::DescriptorSet prepass_texture_desc_set;
     engine::DescriptorSet prepass_sampler_desc_set;

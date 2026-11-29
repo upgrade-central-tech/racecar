@@ -6,18 +6,26 @@
 #include "../geometry/gpu_mesh_buffers.hpp"
 #include "../gui.hpp"
 #include "../vk/create.hpp"
+#include "engine/compute_task.hpp"
 #include "engine/descriptor_set.hpp"
 #include "engine/gfx_task.hpp"
+#include "engine/image.h"
 #include "engine/pipeline.hpp"
+#include "engine/pipeline_barrier.hpp"
 #include "engine/state.hpp"
+#include "engine/task_list.hpp"
 #include "settings.h"
+#include "vk/create.hpp"
 
 #include <glm/ext/vector_float4.hpp>
+#include <vulkan/vulkan_core.h>
 
 const std::filesystem::path
     TERRAIN_SHADER_PREPASS_MODULE_PATH = "../shaders/terrain/terrain_prepass.spv";
 const std::filesystem::path
     TERRAIN_SHADER_LIGHTING_MODULE_PATH = "../shaders/terrain/cs_terrain_draw.spv";
+const std::filesystem::path
+    TERRAIN_DATA_COMPUTE_MODULE_PATH = "../shaders/terrain/terrain_data_compute.spv";
 
 // TEST FILE PATHS...
 const std::filesystem::path TEST_LAYER_MASK_PATH = "../assets/LUT/test_terrain_map.bmp";
@@ -439,6 +447,74 @@ void initialize_terrain(
         vulkan.global_samplers.linear_sampler,
         0
     );
+
+    // terrain data compute pass initialization
+    terrain.terrain_computed_data_buffer = engine::create_image(
+        VkExtent3D {
+            .width = 1024,
+            .height = 1024,
+            .depth = 1,
+        },
+        VK_FORMAT_R16G16B16A16_SFLOAT,
+        VK_IMAGE_TYPE_2D,
+        VK_SAMPLE_COUNT_1_BIT,
+        VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_STORAGE_BIT
+    );
+
+    terrain.terrain_computed_data_buffer_write_desc_set = engine::generate_descriptor_set(
+        {
+            VK_DESCRIPTOR_TYPE_STORAGE_IMAGE,
+        },
+        VK_SHADER_STAGE_COMPUTE_BIT
+    );
+
+    terrain.terrain_computed_data_buffer_read_desc_set = engine::generate_descriptor_set(
+        {
+            VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+        },
+        VK_SHADER_STAGE_COMPUTE_BIT | VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT |
+            VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT | VK_SHADER_STAGE_FRAGMENT_BIT
+    );
+
+    engine::update_descriptor_set_image(
+        terrain.terrain_computed_data_buffer_write_desc_set,
+        terrain.terrain_computed_data_buffer,
+        VK_IMAGE_LAYOUT_GENERAL,
+        0
+    );
+    engine::update_descriptor_set_image(
+        terrain.terrain_computed_data_buffer_read_desc_set,
+        terrain.terrain_computed_data_buffer,
+        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+        0
+    );
+
+    terrain.terrain_compute_data_pipeline = engine::create_compute_pipeline(
+        {
+            terrain.prepass_uniform_desc_set.layouts[0],
+            terrain.sampler_desc_set.layouts[0],
+            terrain.gamestate_desc_set->layouts[0],
+            terrain.terrain_computed_data_buffer_write_desc_set.layouts[0],
+        },
+        vk::create::shader_module( TERRAIN_DATA_COMPUTE_MODULE_PATH ),
+        "cs_terrain_data_compute"
+    );
+
+    terrain.terrain_data_compute_task = engine::ComputeTask {
+        .pipeline = terrain.terrain_compute_data_pipeline,
+        .descriptor_sets =
+            {
+                &terrain.prepass_uniform_desc_set,
+                &terrain.sampler_desc_set,
+                terrain.gamestate_desc_set,
+                &terrain.terrain_computed_data_buffer_write_desc_set,
+            },
+        .group_size = glm::ivec3(
+            terrain.terrain_computed_data_buffer.image_extent.width / 8,
+            terrain.terrain_computed_data_buffer.image_extent.height / 8,
+            1
+        ),
+    };
 }
 
 void initialize_terrain_draw_pipeline(
@@ -517,6 +593,52 @@ void draw_terrain_prepass(
     // For now, since we don't have a stencil setup, I think it's possible to use the alpha channel
     // in the position GBuffer to store an ID, s.t 0 is nothing, 1 is car shading, and 2 is terrain.
     // Writes to the GBuffer depth and GBuffer normals for now
+
+    // terrain data precompute
+    engine::add_pipeline_barrier(
+        task_list,
+        engine::PipelineBarrierDescriptor {
+            .image_barriers =
+                {
+                    engine::ImageBarrier {
+                        .src_stage = VK_PIPELINE_STAGE_2_NONE,
+                        .src_access = VK_ACCESS_2_NONE,
+                        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
+                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
+                        .dst_access = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
+                        .dst_layout = VK_IMAGE_LAYOUT_GENERAL,
+                        .image = &terrain.terrain_computed_data_buffer,
+                        .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
+                    },
+                },
+            .label = "Terrain Compute Data to Write Barrier",
+        }
+    );
+
+    engine::add_cs_task( task_list, terrain.terrain_data_compute_task );
+
+    engine::add_pipeline_barrier(
+        task_list,
+        engine::PipelineBarrierDescriptor {
+            .image_barriers =
+                {
+                    engine::ImageBarrier {
+                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
+                        .src_access = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
+                        .src_layout = VK_IMAGE_LAYOUT_GENERAL,
+                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT |
+                            VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT |
+                            VK_PIPELINE_STAGE_2_TESSELLATION_CONTROL_SHADER_BIT |
+                            VK_PIPELINE_STAGE_2_TESSELLATION_EVALUATION_SHADER_BIT,
+                        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
+                        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                        .image = &terrain.terrain_computed_data_buffer,
+                        .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
+                    },
+                },
+            .label = "Terrain Compute Data to Read Barrier",
+        }
+    );
 
     engine::DrawResourceDescriptor draw_descriptor = {
         .vertex_buffers = { terrain.mesh_buffers.vertex_buffer.handle },
