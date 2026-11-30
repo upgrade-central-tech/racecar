@@ -76,6 +76,74 @@ float2 oct_encode( float3 n )
     return n.xy * 0.5f + 0.5f;
 }
 
+float3 load_octahedral_tap(
+    Texture2D<float4> tex, int2 texel, bool2 out_of_bounds, int size, uint mip )
+{
+    int2 clamped = clamp( texel, int2( 0 ), int2( size - 1 ) );
+    int2 folded = select( out_of_bounds.yx, int2( size - 1 ) - clamped, clamped );
+    return tex.Load( int3( folded, mip ) ).rgb;
+}
+
+float3 octahedral_bilinear( Texture2D<float4> tex, float2 uv, int size, uint mip )
+{
+    float2 texel_space = uv * float( size ) - 0.5f;
+    float2 texel_floor = floor( texel_space );
+    float2 subpixel = texel_space - texel_floor;
+
+    int2 i0 = int2( texel_floor );
+    int2 i1 = i0 + 1;
+    bool2 out0 = i0 < 0;
+    bool2 out1 = i1 >= size;
+
+    float3 c00 = load_octahedral_tap( tex, i0, out0, size, mip );
+    float3 c10 = load_octahedral_tap( tex, int2( i1.x, i0.y ), bool2( out1.x, out0.y ), size, mip );
+    float3 c01 = load_octahedral_tap( tex, int2( i0.x, i1.y ), bool2( out0.x, out1.y ), size, mip );
+    float3 c11 = load_octahedral_tap( tex, i1, out1, size, mip );
+
+    return lerp( lerp( c00, c10, subpixel.x ), lerp( c01, c11, subpixel.x ), subpixel.y );
+}
+
+float3 sample_octahedral( Texture2D<float4> tex, SamplerState linear_sampler, float2 uv, float lod )
+{
+    uint width, height, levels;
+    tex.GetDimensions( 0, width, height, levels );
+
+    lod = clamp( lod, 0.0f, float( levels - 1 ) );
+    uint mip0 = uint( floor( lod ) );
+    uint mip1 = min( mip0 + 1, levels - 1 );
+    float lod_t = lod - float( mip0 );
+
+    int size1 = int( max( width >> mip1, 1u ) );
+    float coarse_half_texel = 0.5f / float( size1 );
+    if ( all( uv >= coarse_half_texel ) && all( uv < 1.0f - coarse_half_texel ) ) {
+        return tex.SampleLevel( linear_sampler, uv, lod ).rgb;
+    }
+
+    // if somethings on a seam, we fall back to our manual mip filtering
+    // if we're on an octahedral edge/seam, manually do bilinear filtering
+
+    float3 color0 = octahedral_bilinear( tex, uv, int( max( width >> mip0, 1u ) ), mip0 );
+    if ( lod_t <= 0.0f ) {
+        return color0;
+    }
+
+    float3 color1 = octahedral_bilinear( tex, uv, size1, mip1 );
+    return lerp( color0, color1, lod_t );
+}
+
+float3 sample_octahedral_glossy(
+    Texture2D<float4> sky_mips, SamplerState linear_sampler, float roughness, float2 uv )
+{
+    return sample_octahedral(
+        sky_mips, linear_sampler, uv, min( roughness * SKY_MAX_MIP, SKY_MAX_MIP ) );
+}
+
+float3 sample_octahedral_irradiance(
+    Texture2D<float4> sky_mips, SamplerState linear_sampler, float2 uv )
+{
+    return sample_octahedral( sky_mips, linear_sampler, uv, SKY_MAX_MIP );
+}
+
 // Decima 2017 area circle
 float get_max_n_dot_h_sq( float radius_tan, float n_dot_l, float n_dot_v, float v_dot_l )
 {

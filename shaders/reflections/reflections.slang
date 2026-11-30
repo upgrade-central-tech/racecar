@@ -227,10 +227,9 @@ float3 shade_terrain_hit( float3 world_position, float3 ray_dir )
     float2 oct_refl_uv = oct_encode( normalize( reflect( -view, normal ) ) );
 
     float3 diffuse_irradiance
-        = PI
-        * octahedral_sky_mips.SampleLevel( terrain_linear_sampler, oct_uv, SKY_MAX_MIP ).rgb;
-    float3 specular_irradiance = terrain_sample_glossy_ibl(
-        roughness, oct_refl_uv, octahedral_sky_mips, terrain_linear_sampler );
+        = PI * sample_octahedral_irradiance( octahedral_sky_mips, terrain_linear_sampler, oct_uv );
+    float3 specular_irradiance = sample_octahedral_glossy(
+        octahedral_sky_mips, terrain_linear_sampler, roughness, oct_refl_uv );
 
     float n_dot_v = max( dot( normal, view ), 0.0f );
     float3 F0 = lerp( float3( 0.04f ), albedo, 0.04f );

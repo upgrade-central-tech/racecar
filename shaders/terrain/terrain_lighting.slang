@@ -50,7 +50,7 @@ float3 direct_lighting(
 
 float3 sample_glossy_ibl( float roughness, float2 direction )
 {
-    return terrain_sample_glossy_ibl( roughness, direction, sky_mips, sampler );
+    return sample_octahedral_glossy( sky_mips, sampler, roughness, direction );
 }
 
 #if RACECAR_RAY_TRACING
@@ -187,8 +187,7 @@ void cs_terrain_draw( uint3 thread_id: SV_DispatchThreadID )
     // Irradiance lighting type shizz
     // float irradiance_strength = 0.5f;
     float irradiance_strength = scene_data.terrain_irradiance_strength;
-    float3 diffuse_irradiance
-        = sky_mips.SampleLevel( sampler, oct_uv, SKY_MAX_MIP ).rgb;
+    float3 diffuse_irradiance = sample_octahedral_irradiance( sky_mips, sampler, oct_uv );
 
     float specular_strength = 0.75f;
     float3 specular_irradiance = sample_glossy_ibl( mixed_roughness, oct_refl_uv ) * ssao;

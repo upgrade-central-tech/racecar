@@ -12,14 +12,7 @@
 
 float3 sample_glossy_ibl( float roughness, float2 direction )
 {
-    float lod = roughness * SKY_MAX_MIP;
-    uint lod0 = uint( floor( lod ) );
-    uint lod1 = min( lod0 + 1, uint( SKY_MAX_MIP ) );
-    float lod_t = lod - lod0;
-
-    float3 glossy_lod0 = octahedral_sky_mips.SampleLevel( nearest_sampler, direction, lod0 ).rgb;
-    float3 glossy_lod1 = octahedral_sky_mips.SampleLevel( nearest_sampler, direction, lod1 ).rgb;
-    return lerp( glossy_lod0, glossy_lod1, lod_t );
+    return sample_octahedral_glossy( octahedral_sky_mips, nearest_sampler, roughness, direction );
 }
 
 float3 car_bsdf( float3 albedo, float3 normal, float3 view, float3 half, float3 light, Material pbr,
@@ -135,8 +128,7 @@ float3 car_bsdf( float3 albedo, float3 normal, float3 view, float3 half, float3 
     //  out_color *= irradiance;
 #else
     float3 diffuse_irradiance
-        = PI * octahedral_sky_mips.SampleLevel( nearest_sampler, encoded_normal, SKY_MAX_MIP )
-                   .rgb;
+        = PI * sample_octahedral_irradiance( octahedral_sky_mips, nearest_sampler, encoded_normal );
     diffuse_irradiance *= albedo / PI * debug_data.car_irradiance_strength;
 #endif
     float3 kD_direct = float3( 1.0f ) - F;

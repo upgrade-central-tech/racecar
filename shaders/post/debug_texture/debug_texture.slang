@@ -40,15 +40,16 @@ func cs_debug_texture( uint2 thread_id: SV_DispatchThreadID )->void
 
     let uv = ( float2( pixel ) + 0.5f ) / float2( width, height );
 
-    var sample_uv = uv;
     var lod = settings.blur;
+    float3 texel;
     if ( settings.camera_view ) {
         let far_point = mul( camera_data.inv_vp, float4( uv * 2.0f - 1.0f, 1.0f, 1.0f ) );
         let view_dir = normalize( far_point.xyz / far_point.w - camera_data.camera_pos.xyz );
-        sample_uv = oct_encode( view_dir );
+        texel = sample_octahedral(
+            debug_textures[settings.index - 1], linear_sampler, oct_encode( view_dir ), lod );
+    } else {
+        texel = debug_textures[settings.index - 1].SampleLevel( linear_sampler, uv, lod ).rgb;
     }
-
-    var texel = debug_textures[settings.index - 1].SampleLevel( linear_sampler, sample_uv, lod ).rgb;
     if ( settings.scene_referred ) {
         texel /= PAPER_WHITE;
     }

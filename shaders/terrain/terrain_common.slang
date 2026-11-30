@@ -340,19 +340,6 @@ void terrain_apply_wetness_exposure( float wetness_toggle, inout float3 albedo,
 
 static const float TERRAIN_INV_PI = 0.3183098861837906715377f;
 
-float3 terrain_sample_glossy_ibl( float roughness, float2 direction, Texture2D<float4> sky_mips,
-    SamplerState linear_sampler )
-{
-    float lod = roughness * SKY_MAX_MIP;
-    uint lod0 = uint( floor( lod ) );
-    uint lod1 = min( lod0 + 1, uint( SKY_MAX_MIP ) );
-    float lod_t = lod - lod0;
-
-    float3 glossy_lod0 = sky_mips.SampleLevel( linear_sampler, direction, lod0 ).rgb;
-    float3 glossy_lod1 = sky_mips.SampleLevel( linear_sampler, direction, lod1 ).rgb;
-    return lerp( glossy_lod0, glossy_lod1, lod_t );
-}
-
 float3 terrain_direct_lighting( float3 albedo, float3 normal, float3 light, float NDF,
     float roughness, float ao, float3 view, TerrainData terrain_data, float3 sun_color )
 {

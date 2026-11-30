@@ -43,14 +43,7 @@ static const float MIN_GLASS_ROUGHNESS = 0.02f;
 
 float3 sample_glossy_ibl( float roughness, float2 direction )
 {
-    float lod = roughness * SKY_MAX_MIP;
-    uint lod0 = uint( floor( lod ) );
-    uint lod1 = min( lod0 + 1, uint( SKY_MAX_MIP ) );
-    float lod_t = lod - lod0;
-
-    float3 glossy_lod0 = octahedral_sky_mips.SampleLevel( nearest_sampler, direction, lod0 ).rgb;
-    float3 glossy_lod1 = octahedral_sky_mips.SampleLevel( nearest_sampler, direction, lod1 ).rgb;
-    return lerp( glossy_lod0, glossy_lod1, lod_t );
+    return sample_octahedral_glossy( octahedral_sky_mips, nearest_sampler, roughness, direction );
 }
 
 [shader( "vertex" )]
