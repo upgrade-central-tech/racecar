@@ -184,6 +184,27 @@ void compute_octahedral_sky( AtmosphereBaker& atms_baker, engine::TaskList& task
     };
 
     engine::add_cs_task( task_list, cs_bake_atmosphere_task, "Bake Octahedral Sky" );
+
+    engine::add_pipeline_barrier(
+        task_list,
+        engine::PipelineBarrierDescriptor {
+            .buffer_barriers = { },
+            .image_barriers =
+                {
+                    engine::ImageBarrier {
+                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
+                        .src_access = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
+                        .src_layout = VK_IMAGE_LAYOUT_GENERAL,
+                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
+                        .dst_access = VK_ACCESS_2_SHADER_STORAGE_READ_BIT,
+                        .dst_layout = VK_IMAGE_LAYOUT_GENERAL,
+                        .image = &atms_baker.octahedral_sky,
+                        .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
+                    },
+                },
+            .label = "Octahedral Sky to Mip Bake Pipeline Barrier",
+        }
+    );
 }
 
 void compute_octahedral_sky_mips( AtmosphereBaker& atms_baker, engine::TaskList& task_list )
@@ -291,7 +312,8 @@ void compute_octahedral_sky_mips( AtmosphereBaker& atms_baker, engine::TaskList&
                         .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
                         .src_access = VK_ACCESS_SHADER_WRITE_BIT,
                         .src_layout = VK_IMAGE_LAYOUT_GENERAL,
-                        .dst_stage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+                        .dst_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT |
+                            VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
                         .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
                         .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
                         .image = &atms_baker.octahedral_sky_mips,
@@ -324,12 +346,6 @@ void dispatch_atmosphere_baker(
 
     atmosphere::compute_octahedral_sky_mips( atms_baker, task_list );
 
-    engine::update_descriptor_set_image(
-        lut_sets,
-        atms_baker.octahedral_sky,
-        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-        LUT_INDEX::OCTAHEDRAL_SKY
-    );
     engine::update_descriptor_set_image(
         lut_sets,
         atms_baker.octahedral_sky_mips,

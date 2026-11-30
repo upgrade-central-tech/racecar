@@ -405,7 +405,6 @@ void initialize_terrain(
 
     terrain.lut_desc_set = engine::generate_descriptor_set(
         {
-            VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, // Octahedral sky
             VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, // Octahedral sky mips
             VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, // BRDF_LUT
         },
@@ -467,21 +466,15 @@ void initialize_terrain(
     // LUT desc assignments
     engine::update_descriptor_set_image(
         terrain.lut_desc_set,
-        lighting_info.atmosphere_baker->octahedral_sky,
+        lighting_info.atmosphere_baker->octahedral_sky_mips,
         VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
         0
     );
     engine::update_descriptor_set_image(
         terrain.lut_desc_set,
-        lighting_info.atmosphere_baker->octahedral_sky_mips,
-        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-        1
-    );
-    engine::update_descriptor_set_image(
-        terrain.lut_desc_set,
         *lighting_info.lut_brdf,
         VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-        2
+        1
     );
 
     // Sampler assignments

@@ -16,9 +16,8 @@ layout( binding = 2, set = 1 ) Texture2D<float4> gbuffer_albedo_roughness;
 layout( binding = 3, set = 1 ) Texture2D<float4> gbuffer_packed_data;
 layout( binding = 4, set = 1 ) RWTexture2D<float4> out_color;
 
-layout( binding = 0, set = 2 ) Texture2D<float4> sky;
-layout( binding = 1, set = 2 ) Texture2D<float4> sky_mips;
-layout( binding = 2, set = 2 ) Texture2D<float2> BRDF_LUT;
+layout( binding = 0, set = 2 ) Texture2D<float4> sky_mips;
+layout( binding = 1, set = 2 ) Texture2D<float2> BRDF_LUT;
 
 layout( binding = 0, set = 3 ) SamplerState sampler;
 
@@ -190,11 +189,6 @@ void cs_terrain_draw( uint3 thread_id: SV_DispatchThreadID )
     float irradiance_strength = scene_data.terrain_irradiance_strength;
     float3 diffuse_irradiance
         = sky_mips.SampleLevel( sampler, oct_uv, SKY_MAX_MIP ).rgb;
-
-    uint specular_width, specular_height;
-    sky.GetDimensions( specular_width, specular_height );
-    int2 sky_px = int2( oct_refl_uv * float2( specular_width, specular_height ) );
-    sky_px = clamp( sky_px, int2( 0, 0 ), int2( specular_width - 1, specular_height - 1 ) );
 
     float specular_strength = 0.75f;
     float3 specular_irradiance = sample_glossy_ibl( mixed_roughness, oct_refl_uv ) * ssao;

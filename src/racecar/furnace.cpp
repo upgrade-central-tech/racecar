@@ -126,12 +126,6 @@ void furnace( bool use_fullscreen )
         lut_sets,
         white_sky,
         VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-        LUT_INDEX::OCTAHEDRAL_SKY
-    );
-    engine::update_descriptor_set_image(
-        lut_sets,
-        white_sky,
-        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
         LUT_INDEX::OCTAHEDRAL_MIPS
     );
 
