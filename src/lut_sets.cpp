@@ -1,6 +1,5 @@
 #include "lut_sets.hpp"
 
-#include "engine/descriptors.hpp"
 #include "engine/image.h"
 #include "geometry/procedural.hpp"
 

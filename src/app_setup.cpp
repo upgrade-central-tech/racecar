@@ -1,12 +1,9 @@
 #include "app_setup.hpp"
 
-#include "constants.hpp"
 #include "demo/car_assets.hpp"
-#include "engine/descriptors.hpp"
 #include "engine/image.h"
 #include "geometry/procedural.hpp"
 #include "sdl.hpp"
-#include "vk/create.hpp"
 
 namespace racecar {
 
