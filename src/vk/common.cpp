@@ -76,7 +76,9 @@ vkb::Instance create_instance( )
 #if RACECAR_DEBUG
     if ( system_info.validation_layers_available ) {
         log::info( "[Vulkan] Enabling validation layers" );
-        instance_builder.enable_validation_layers( ).set_debug_callback( debug_callback );
+        instance_builder.enable_validation_layers( )
+            .set_debug_callback( debug_callback )
+            .add_validation_feature_enable( VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT );
     }
 #endif
 
