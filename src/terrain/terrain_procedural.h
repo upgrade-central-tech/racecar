@@ -9,7 +9,7 @@
 namespace racecar::geometry {
 
 // TERRAIN_HEIGHT_AMPLITUDE in terrain_common.slang
-inline constexpr float TERRAIN_HEIGHT_AMPLITUDE = 2.0f;
+inline constexpr float TERRAIN_HEIGHT_AMPLITUDE = 6.0f;
 
 float perlin_noise3D( glm::vec3 p );
 
