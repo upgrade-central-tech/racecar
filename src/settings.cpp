@@ -153,8 +153,8 @@ std::array<Setting, (size_t)RacecarSettings::RACECAR_SETTINGS_LENGTH> settings {
     Setting {
         .min = 0.0f,
         .max = 30.0f,
-        .desired_float = 8.0f,
-        .fallback_float = 8.0f,
+        .desired_float = 25.0f,
+        .fallback_float = 25.0f,
     }, // TERRAIN_BLEND_WIDTH
 
     Setting { .validate = &validate_terrain_wireframe_view }, // TERRAIN_WIREFRAME_VIEW

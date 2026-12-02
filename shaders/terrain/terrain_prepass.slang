@@ -272,7 +272,7 @@ FragmentOutput fs_main( DomainOutput in )
     float road_dist = sample_terrain_data( terrain_computed_data, linear_sampler, world_position ).road_dist;
 
     TerrainSurface surface = terrain_evaluate_surface( world_position, normal,
-        uv_scrolling_offset, uvs, snowness, wetness_toggle, get_terrain_maps(), gradients, road_dist, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y );
+        uv_scrolling_offset, uvs, snowness, wetness_toggle, get_terrain_maps(), gradients, road_dist, terrain_data.packed_floats1.x );
 
     float3 mixed_albedo = surface.albedo;
     float3 mixed_normal = surface.normal;

@@ -200,7 +200,7 @@ float3 shade_terrain_hit( float3 world_position, float3 ray_dir )
     TerrainUVs uvs = terrain_compute_uvs( world_position, scroll );
 
     TerrainSurface surface = terrain_evaluate_surface( world_position, vertex_normal, scroll, uvs,
-        snowness, wetness_toggle, get_terrain_maps(), terrain_no_gradients(), terrain_sample.road_dist, terrain_data.packed_floats1.x, terrain_data.packed_floats1.y );
+        snowness, wetness_toggle, get_terrain_maps(), terrain_no_gradients(), terrain_sample.road_dist, terrain_data.packed_floats1.x );
 
     float3 albedo = surface.albedo;
     float roughness = surface.roughness;

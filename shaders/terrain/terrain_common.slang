@@ -56,6 +56,8 @@ float terrain_tessellation_weight_from_dist(
 
 static const float TERRAIN_TRIPLANAR_SHARPNESS = 4.0f;
 
+static const float TERRAIN_MATERIAL_BLEND_WIDTH = 0.3f;
+
 static const float2x2 TERRAIN_GRASS_TANGENT_FRAME = float2x2( 0.0f, 1.0f, 1.0f, 0.0f );
 static const float2x2 TERRAIN_ASPHALT_TANGENT_FRAME = float2x2( 1.0f, 0.0f, 0.0f, -1.0f );
 
@@ -235,7 +237,7 @@ struct TerrainSurface {
 
 TerrainSurface terrain_evaluate_surface( float3 position, float3 vertex_normal, float2 scroll,
     TerrainUVs uvs, float snowness, float wetness_toggle, TerrainMaps maps,
-    TerrainGradients gradients, float road_dist, float road_width, float blend_width )
+    TerrainGradients gradients, float road_dist, float road_width )
 {
     float2 layer_uv = uvs.layer_uv;
     float2 world_uv_unwrapped = uvs.world_uv_unwrapped;
@@ -262,7 +264,7 @@ TerrainSurface terrain_evaluate_surface( float3 position, float3 vertex_normal, 
     // Material property gather
     // R - Asphalt
     // G - Grass/Terrain mask
-    float layer = terrain_road_layer( road_dist, road_width, blend_width );
+    float layer = terrain_road_layer( road_dist, road_width, TERRAIN_MATERIAL_BLEND_WIDTH );
     float2 layers = float2( 1.0 - layer, layer );
 
     TerrainTriplanar triplanar
@@ -292,27 +294,19 @@ TerrainSurface terrain_evaluate_surface( float3 position, float3 vertex_normal, 
     // Final material gather
 
     // Naive lerping??? What's a better solution?
-    float3 mixed_albedo = lerp( float3( 0.7, 0.0, 0.0 ), asphalt_color, layers.x );
     float snow_lerp = snow_map * snowness * ( 1.0f - layers.x );
 
     grass_color = lerp( grass_color, float3( 1.0f ), snow_lerp );
     grass_ao = lerp( grass_ao, 1.0f, snow_lerp );
 
-    mixed_albedo = lerp( mixed_albedo, grass_color, layers.y );
+    float3 mixed_albedo = lerp( asphalt_color, grass_color, layers.y );
 
-    // This is so obviously wrong, but we're going to try this out for now.
-    float3 mixed_normal = lerp( float3( 0.0f, 1.0f, 0.0f ), asphalt_normal, layers.x );
-    mixed_normal = lerp( mixed_normal, grass_normal, layers.y );
+    float3 mixed_normal = normalize( lerp( asphalt_normal, grass_normal, layers.y ) );
 
-    // This is also so wrong.
-    float mixed_ao = lerp( 1.0f, asphalt_ao, layers.x );
-    mixed_ao = lerp( mixed_ao, grass_ao, layers.y );
+    float mixed_ao = lerp( asphalt_ao, grass_ao, layers.y );
 
-    // ?? You know the drill
-    float mixed_roughness = lerp( 1.0f, asphalt_roughness, layers.x );
     float ground_roughness = saturate( lerp( grass_roughness, 1.35f * grass_roughness, snow_lerp ) );
-
-    mixed_roughness = lerp( mixed_roughness, ground_roughness, layers.y );
+    float mixed_roughness = lerp( asphalt_roughness, ground_roughness, layers.y );
 
     // THE WORLD IS ALL WET.
     float mixed_wetness = lerp( 0.0f, wetness, wetness_toggle );
