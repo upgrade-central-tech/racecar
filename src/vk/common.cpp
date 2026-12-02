@@ -78,7 +78,9 @@ vkb::Instance create_instance( )
         log::info( "[Vulkan] Enabling validation layers" );
         instance_builder.enable_validation_layers( )
             .set_debug_callback( debug_callback )
-            .add_validation_feature_enable( VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT );
+            .add_validation_feature_enable(
+                VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT
+            );
     }
 #endif
 

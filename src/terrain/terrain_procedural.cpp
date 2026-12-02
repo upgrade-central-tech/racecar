@@ -31,8 +31,8 @@ float rand_float( float seed )
 
 uint32_t hash_float3( glm::vec3 p )
 {
-    return std::bit_cast<uint32_t>( p.x ) * 73856093u ^
-        std::bit_cast<uint32_t>( p.y ) * 19349663u ^ std::bit_cast<uint32_t>( p.z ) * 83492791u;
+    return std::bit_cast<uint32_t>( p.x ) * 73856093u ^ std::bit_cast<uint32_t>( p.y ) * 19349663u ^
+        std::bit_cast<uint32_t>( p.z ) * 83492791u;
 }
 
 float rand_float3( glm::vec3 p ) { return rand_float( float( hash_float3( p ) ) ); }
@@ -86,8 +86,7 @@ float perlin_noise3D( glm::vec3 p )
 }
 
 float terrain_road_dist(
-    glm::vec2 world_xz,
-    const std::array<glm::vec3, ub_data::ROAD_NUM_POINTS>& spline_positions
+    glm::vec2 world_xz, const std::array<glm::vec3, ub_data::ROAD_NUM_POINTS>& spline_positions
 )
 {
     float min_dist_sq = std::numeric_limits<float>::max( );

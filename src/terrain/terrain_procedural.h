@@ -14,8 +14,7 @@ inline constexpr float TERRAIN_HEIGHT_AMPLITUDE = 2.0f;
 float perlin_noise3D( glm::vec3 p );
 
 float terrain_road_dist(
-    glm::vec2 world_xz,
-    const std::array<glm::vec3, ub_data::ROAD_NUM_POINTS>& spline_positions
+    glm::vec2 world_xz, const std::array<glm::vec3, ub_data::ROAD_NUM_POINTS>& spline_positions
 );
 
 float terrain_height(
