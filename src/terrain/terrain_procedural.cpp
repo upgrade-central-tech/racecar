@@ -78,27 +78,54 @@ float perlin_noise3D( glm::vec3 p )
     return glm::mix( xm1, xm2, w.y );
 }
 
-float terrain_road_dist(
+namespace {
+
+struct RoadSample {
+    float dist;
+    float height;
+};
+
+RoadSample sample_road(
     glm::vec2 world_xz, const std::array<glm::vec3, ub_data::ROAD_NUM_POINTS>& spline_positions
 )
 {
     float min_dist_sq = std::numeric_limits<float>::max( );
+    float height = 0.0f;
 
     for ( size_t i = 0; i + 2 < spline_positions.size( ); i++ ) {
         glm::vec2 p0 = glm::vec2( spline_positions[i].x, spline_positions[i].z ) - world_xz;
         glm::vec2 p1 = glm::vec2( spline_positions[i + 1].x, spline_positions[i + 1].z ) - world_xz;
         glm::vec2 p2 = glm::vec2( spline_positions[i + 2].x, spline_positions[i + 2].z ) - world_xz;
 
-        min_dist_sq = glm::min(
-            min_dist_sq,
-            closest_point_on_quadratic_bezier( 0.5f * ( p0 + p1 ), p1, 0.5f * ( p1 + p2 ) ).dist_sq
-        );
+        ClosestPointData closest =
+            closest_point_on_quadratic_bezier( 0.5f * ( p0 + p1 ), p1, 0.5f * ( p1 + p2 ) );
+
+        if ( closest.dist_sq < min_dist_sq ) {
+            float t = closest.t;
+            float y1 = spline_positions[i + 1].y;
+            float yA = 0.5f * ( spline_positions[i].y + y1 );
+            float yC = 0.5f * ( y1 + spline_positions[i + 2].y );
+
+            min_dist_sq = closest.dist_sq;
+            height = yA + ( 2.0f * ( y1 - yA ) + ( yA - 2.0f * y1 + yC ) * t ) * t;
+        }
     }
 
-    return glm::sqrt( min_dist_sq );
+    return { glm::sqrt( min_dist_sq ), height };
 }
 
-float terrain_height( glm::vec2 world_xz )
+float terrain_road_layer( float road_dist, float road_width, float blend_width )
+{
+    return glm::clamp(
+        glm::smoothstep( road_width, road_width + blend_width, road_dist ),
+        0.0f,
+        1.0f
+    );
+}
+
+}
+
+float terrain_noise_height( glm::vec2 world_xz )
 {
     glm::vec2 world_uv_unwrapped = world_xz * TERRAIN_WORLD_SCALE;
 
@@ -109,6 +136,18 @@ float terrain_height( glm::vec2 world_xz )
         1.0f;
 
     return TERRAIN_HEIGHT_AMPLITUDE * ridge;
+}
+
+float terrain_height(
+    glm::vec2 world_xz,
+    const std::array<glm::vec3, ub_data::ROAD_NUM_POINTS>& spline_positions,
+    float road_width,
+    float blend_width
+)
+{
+    RoadSample road = sample_road( world_xz, spline_positions );
+    float layer = terrain_road_layer( road.dist, road_width, blend_width );
+    return glm::mix( road.height, terrain_noise_height( world_xz ), layer );
 }
 
 }

@@ -120,6 +120,7 @@ void recenter_road(
         );
         for ( size_t i = points.size( ) - shift; i < points.size( ); i++ ) {
             glm::vec3 last_heading = points[i - 1] - points[i - 2];
+            last_heading.y = 0.0f;
             points[i] = points[i - 1] +
                 ROAD_POINT_SPACING *
                     generate_road_point(
@@ -138,6 +139,7 @@ void recenter_road(
         );
         for ( size_t i = shift; i-- > 0; ) {
             glm::vec3 last_heading = points[i + 1] - points[i + 2];
+            last_heading.y = 0.0f;
             points[i] = points[i + 1] +
                 ROAD_POINT_SPACING *
                     generate_road_point(

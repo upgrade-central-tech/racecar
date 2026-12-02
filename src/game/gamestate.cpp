@@ -4,6 +4,7 @@
 #include "../engine/state.hpp"
 #include "../scene/scene.hpp"
 #include "../settings.h"
+#include "../terrain/terrain_procedural.h"
 #include "autodrive.hpp"
 #include "roadgen.hpp"
 
@@ -121,6 +122,10 @@ void update_game_state( const scene::Scene& scene )
         gamestate.world_position,
         &gamestate.road_integrated_dist
     );
+
+    for ( glm::vec3& point : gamestate.spline_positions ) {
+        point.y = geometry::terrain_noise_height( glm::vec2( point.x, point.z ) );
+    }
 
     // car movement with steering
     const float distance = gamestate.speed * static_cast<float>( state.delta );

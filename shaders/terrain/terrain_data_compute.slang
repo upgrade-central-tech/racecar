@@ -10,16 +10,14 @@ layout( binding = 0, set = 1 ) ConstantBuffer<GameStateBuffer> gamestate_data;
 // height, normal.xz, road distance
 layout( binding = 0, set = 2 ) RWTexture2D<float4> terrain_computed_data;
 
-float dist_sq_to_segment( float2 a, float2 b )
+float closest_t_on_segment( float2 a, float2 b )
 {
     float2 ab = b - a;
-    float t = saturate( -dot( a, ab ) / max( dot( ab, ab ), 1e-8f ) );
-    float2 closest = a + t * ab;
-    return dot( closest, closest );
+    return saturate( -dot( a, ab ) / max( dot( ab, ab ), 1e-8f ) );
 }
 
 // https://iquilezles.org/articles/distfunctions2d/
-float dist_sq_to_quadratic_bezier( float2 A, float2 B, float2 C )
+float closest_t_on_quadratic_bezier( float2 A, float2 B, float2 C )
 {
     float2 a = B - A;
     float2 b = A - 2.0f * B + C;
@@ -28,7 +26,7 @@ float dist_sq_to_quadratic_bezier( float2 A, float2 B, float2 C )
 
     float bb = dot( b, b );
     if ( bb < 1e-6f * max( dot( a, a ), 1e-8f ) ) {
-        return dist_sq_to_segment( A, C );
+        return closest_t_on_segment( A, C );
     }
 
     float kk = 1.0f / bb;
@@ -44,9 +42,7 @@ float dist_sq_to_quadratic_bezier( float2 A, float2 B, float2 C )
         h = sqrt( h );
         float2 x = ( float2( h, -h ) - q ) / 2.0f;
         float2 uv = sign( x ) * pow( abs( x ), float2( 1.0f / 3.0f ) );
-        float t = saturate( uv.x + uv.y - kx );
-        float2 q0 = d + ( c + b * t ) * t;
-        return dot( q0, q0 );
+        return saturate( uv.x + uv.y - kx );
     }
 
     float z = sqrt( -p );
@@ -56,26 +52,49 @@ float dist_sq_to_quadratic_bezier( float2 A, float2 B, float2 C )
     float2 t = saturate( float2( m + m, -n - m ) * z - kx );
     float2 q0 = d + ( c + b * t.x ) * t.x;
     float2 q1 = d + ( c + b * t.y ) * t.y;
-    return min( dot( q0, q0 ), dot( q1, q1 ) );
+    return dot( q0, q0 ) < dot( q1, q1 ) ? t.x : t.y;
 }
 
-float dist_to_spline( float3 position, float3[ROAD_NUM_POINTS] spline_positions, float3 world_offset ) {
+struct RoadSample {
+    float dist;
+    float height;
+};
+
+RoadSample sample_road( float3 position, float3[ROAD_NUM_POINTS] spline_positions, float3 world_offset )
+{
     float2 p = position.xz + world_offset.xz;
 
     float min_dist_sq = 1e30f;
+    float height = 0.0f;
     for ( int i = 0; i < ROAD_NUM_POINTS - 2; i++ ) {
         float2 p0 = spline_positions[i].xz - p;
         float2 p1 = spline_positions[i + 1].xz - p;
         float2 p2 = spline_positions[i + 2].xz - p;
 
-        min_dist_sq = min(
-            min_dist_sq, dist_sq_to_quadratic_bezier( 0.5f * ( p0 + p1 ), p1, 0.5f * ( p1 + p2 ) )
-        );
+        float2 A = 0.5f * ( p0 + p1 );
+        float2 B = p1;
+        float2 C = 0.5f * ( p1 + p2 );
+
+        float t = closest_t_on_quadratic_bezier( A, B, C );
+        float2 q = A + ( 2.0f * ( B - A ) + ( A - 2.0f * B + C ) * t ) * t;
+
+        if ( dot( q, q ) < min_dist_sq ) {
+            float y1 = spline_positions[i + 1].y;
+            float yA = 0.5f * ( spline_positions[i].y + y1 );
+            float yC = 0.5f * ( y1 + spline_positions[i + 2].y );
+
+            min_dist_sq = dot( q, q );
+            height = yA + ( 2.0f * ( y1 - yA ) + ( yA - 2.0f * y1 + yC ) * t ) * t;
+        }
     }
-    return sqrt( min_dist_sq );
+
+    RoadSample road;
+    road.dist = sqrt( min_dist_sq );
+    road.height = height;
+    return road;
 }
 
-float terrain_height( float3 base_position, float2 scroll )
+float terrain_noise_height( float3 base_position, float2 scroll )
 {
     float2 world_uv_unwrapped = terrain_world_uv_unwrapped( base_position, scroll );
 
@@ -85,6 +104,12 @@ float terrain_height( float3 base_position, float2 scroll )
         + 1.0f;
 
     return TERRAIN_HEIGHT_AMPLITUDE * ridge;
+}
+
+float terrain_height( float3 base_position, float2 scroll, RoadSample road, float road_width, float blend_width )
+{
+    float layer = terrain_road_layer( road.dist, road_width, blend_width );
+    return lerp( road.height, terrain_noise_height( base_position, scroll ), layer );
 }
 
 static const int TERRAIN_DATA_TILE_SIZE = 8;
@@ -106,6 +131,8 @@ void cs_terrain_data_compute( uint3 thread_id: SV_DispatchThreadID, uint3 group_
 
     float2 scroll = terrain_data.terrain_data1.xy;
     float3 car_position = gamestate_data.world_position.xyz;
+    float road_width = terrain_data.packed_floats1.x;
+    float blend_width = terrain_data.packed_floats1.y;
 
     int2 overcast_origin = int2( group_id.xy ) * TERRAIN_DATA_TILE_SIZE - 1;
 
@@ -115,11 +142,11 @@ void cs_terrain_data_compute( uint3 thread_id: SV_DispatchThreadID, uint3 group_
         float2 world_xz = ( float2( texel ) + 0.5f ) * texel_size - TERRAIN_HALF_WIDTH;
         float3 base_position = float3( world_xz.x, 0.0f, world_xz.y );
 
-        float road_dist
-            = dist_to_spline( base_position, gamestate_data.spline_positions, car_position );
+        RoadSample road
+            = sample_road( base_position, gamestate_data.spline_positions, car_position );
 
-        shared_road_dist[i] = road_dist;
-        shared_height[i] = terrain_height( base_position, scroll );
+        shared_road_dist[i] = road.dist;
+        shared_height[i] = terrain_height( base_position, scroll, road, road_width, blend_width );
     }
 
     // syncthreads
