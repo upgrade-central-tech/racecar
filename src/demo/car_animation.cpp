@@ -1,7 +1,6 @@
 #include "car_animation.hpp"
 
 #include "../scene/scene.hpp"
-#include "../settings.h"
 #include "../terrain/terrain_procedural.h"
 #include "car_assets.hpp"
 #include "terrain/terrain.hpp"
@@ -82,8 +81,6 @@ glm::mat4 compute_terrain_tilt( const scene::Scene& scene )
     const scene::DemoSceneNodes& nodes = scene.demo_scene_nodes;
 
     const GameState& gamestate = engine::State::GetConst( ).gamestate;
-    const float road_width = RuntimeSettings::GetFloat( RacecarSettings::TERRAIN_ROAD_WIDTH );
-    const float blend_width = RuntimeSettings::GetFloat( RacecarSettings::TERRAIN_BLEND_WIDTH );
 
     const glm::vec2 heading = glm::vec2( glm::sin( gamestate.yaw ), glm::cos( gamestate.yaw ) );
     const glm::vec2 lateral = glm::vec2( glm::cos( gamestate.yaw ), -glm::sin( gamestate.yaw ) );
@@ -91,16 +88,7 @@ glm::mat4 compute_terrain_tilt( const scene::Scene& scene )
     const auto contact = [&]( std::optional<size_t> wheel_id ) {
         const glm::vec3 local = scene::get_position_in_scene( scene, wheel_id.value( ) );
         const glm::vec2 world_xz = gamestate.world_position + local.x * lateral + local.z * heading;
-        return glm::vec3(
-            local.x,
-            geometry::terrain_height(
-                world_xz,
-                gamestate.spline_positions,
-                road_width,
-                blend_width
-            ),
-            local.z
-        );
+        return glm::vec3( local.x, geometry::terrain_height( world_xz ), local.z );
     };
 
     const glm::vec3 front_left = contact( nodes.wheel_front_left_id );

@@ -45,13 +45,6 @@ glm::vec3 rand_float3_float3( glm::vec3 p )
     return glm::normalize( 2.0f * glm::vec3( x, y, z ) - glm::vec3( 1.0f ) );
 }
 
-float saturate( float x ) { return glm::clamp( x, 0.0f, 1.0f ); }
-
-float terrain_road_layer( float road_dist, float road_width, float blend_width )
-{
-    return saturate( glm::smoothstep( road_width, road_width + blend_width, road_dist ) );
-}
-
 }
 
 float perlin_noise3D( glm::vec3 p )
@@ -105,25 +98,17 @@ float terrain_road_dist(
     return glm::sqrt( min_dist_sq );
 }
 
-float terrain_height(
-    glm::vec2 world_xz,
-    const std::array<glm::vec3, ub_data::ROAD_NUM_POINTS>& spline_positions,
-    float road_width,
-    float blend_width
-)
+float terrain_height( glm::vec2 world_xz )
 {
     glm::vec2 world_uv_unwrapped = world_xz * TERRAIN_WORLD_SCALE;
 
-    float road_dist = terrain_road_dist( world_xz, spline_positions );
-    float layer = terrain_road_layer( road_dist, road_width, blend_width );
-
     float ridge = perlin_noise3D(
-                      glm::vec3( world_uv_unwrapped.x * 0.5f, 0.0f, world_uv_unwrapped.y * 0.5f )
+                      glm::vec3( world_uv_unwrapped.x * 0.05f, 0.0f, world_uv_unwrapped.y * 0.05f )
                   ) *
             2.0f +
         1.0f;
 
-    return TERRAIN_HEIGHT_AMPLITUDE * layer * ridge;
+    return TERRAIN_HEIGHT_AMPLITUDE * ridge;
 }
 
 }

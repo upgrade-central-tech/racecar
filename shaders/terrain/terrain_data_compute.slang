@@ -75,18 +75,16 @@ float dist_to_spline( float3 position, float3[ROAD_NUM_POINTS] spline_positions,
     return sqrt( min_dist_sq );
 }
 
-float terrain_height( float3 base_position, float2 scroll, float road_dist, float road_width, float blend_width )
+float terrain_height( float3 base_position, float2 scroll )
 {
     float2 world_uv_unwrapped = terrain_world_uv_unwrapped( base_position, scroll );
 
-    float layer = terrain_road_layer( road_dist, road_width, blend_width );
-
     float ridge = perlin_noise3D(
-                      float3( world_uv_unwrapped.x * 0.5f, 0.0f, world_uv_unwrapped.y * 0.5f ) )
+                      float3( world_uv_unwrapped.x * 0.05f, 0.0f, world_uv_unwrapped.y * 0.05f ) )
             * 2.0f
         + 1.0f;
 
-    return TERRAIN_HEIGHT_AMPLITUDE * layer * ridge;
+    return TERRAIN_HEIGHT_AMPLITUDE * ridge;
 }
 
 static const int TERRAIN_DATA_TILE_SIZE = 8;
@@ -108,8 +106,6 @@ void cs_terrain_data_compute( uint3 thread_id: SV_DispatchThreadID, uint3 group_
 
     float2 scroll = terrain_data.terrain_data1.xy;
     float3 car_position = gamestate_data.world_position.xyz;
-    float road_width = terrain_data.packed_floats1.x;
-    float blend_width = terrain_data.packed_floats1.y;
 
     int2 overcast_origin = int2( group_id.xy ) * TERRAIN_DATA_TILE_SIZE - 1;
 
@@ -123,8 +119,7 @@ void cs_terrain_data_compute( uint3 thread_id: SV_DispatchThreadID, uint3 group_
             = dist_to_spline( base_position, gamestate_data.spline_positions, car_position );
 
         shared_road_dist[i] = road_dist;
-        shared_height[i]
-            = terrain_height( base_position, scroll, road_dist, road_width, blend_width );
+        shared_height[i] = terrain_height( base_position, scroll );
     }
 
     // syncthreads
