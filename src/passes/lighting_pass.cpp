@@ -34,7 +34,8 @@ void create_deferred_lighting_pipeline_barrier(
                     deferred::color_write_to_frag_read( gbuffers.GBuffer_Albedo ),
                     deferred::color_write_to_frag_read( gbuffers.GBuffer_Packed_Data ),
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT,
+                        .src_stage = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT |
+                            VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
                         .src_access = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
                         .src_layout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
                         .dst_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
@@ -44,7 +45,8 @@ void create_deferred_lighting_pipeline_barrier(
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_DEPTH,
                     },
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT,
+                        .src_stage = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT |
+                            VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
                         .src_access = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
                         .src_layout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
                         .dst_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
@@ -84,7 +86,8 @@ void create_terrain_car_screen_pipeline_barrier(
                         .src_access = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
                         .src_layout = VK_IMAGE_LAYOUT_GENERAL,
                         .dst_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-                        .dst_access = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+                        .dst_access = VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT |
+                            VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
                         .dst_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
                         .image = &screen_color,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,

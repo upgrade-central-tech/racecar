@@ -339,10 +339,11 @@ void alloc_tlas(
         .usage = VMA_MEMORY_USAGE_CPU_TO_GPU,
     };
 
-    vmaCreateBuffer(
+    vmaCreateBufferWithAlignment(
         allocator,
         &instanceBufferCI,
         &instanceAllocCI,
+        16,
         &instance_buffer,
         &instance_allocation,
         &instance_alloc_info
