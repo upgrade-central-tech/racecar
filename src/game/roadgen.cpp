@@ -17,11 +17,6 @@
 
 namespace racecar {
 
-struct ClosestPointData {
-    float dist_sq;
-    float t;
-};
-
 ClosestPointData closest_point_on_quadratic_bezier( glm::vec2 A, glm::vec2 B, glm::vec2 C )
 {
     const glm::vec2 a = B - A;

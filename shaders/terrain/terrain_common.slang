@@ -9,6 +9,7 @@ static const float TERRAIN_DISTORT_AMPLITUDE = 0.1f;
 static const float TERRAIN_LAYER_MAP_SCALE = 0.025f;
 static const float TERRAIN_WORLD_SCALE = 0.05f;
 
+// TERRAIN_HEIGHT_AMPLITUDE in terrain_procedural.h
 static const float TERRAIN_HEIGHT_AMPLITUDE = 2.0f;
 
 // TERRAIN_HALF_WIDTH in terrain.hpp

@@ -83,6 +83,7 @@ set(RACECAR_SOURCES
     ${GEOMETRY_DIR}/gpu_mesh_buffers.cpp
 
     ${TERRAIN_DIR}/terrain.cpp
+    ${TERRAIN_DIR}/terrain_procedural.cpp
 
     ${SCENE_DIR}/scene.cpp
     ${SCENE_DIR}/car_rt.cpp
