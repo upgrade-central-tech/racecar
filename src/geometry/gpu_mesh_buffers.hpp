@@ -8,8 +8,8 @@
 namespace racecar::geometry {
 
 struct GPUMeshBuffers {
-    gpu::mem::AllocatedBuffer index_buffer;
-    gpu::mem::AllocatedBuffer vertex_buffer;
+    gpu::AllocatedBuffer index_buffer;
+    gpu::AllocatedBuffer vertex_buffer;
     VkDeviceAddress vertex_buffer_address = 0;
 
     size_t vertex_buffer_size = 0;

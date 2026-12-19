@@ -49,9 +49,9 @@ struct TerrainRayTracingInfo {
     std::vector<racecar::gpu::rt::AccelerationStructure> tlas;
 
     std::vector<gpu::rt::AccelerationStructure> dynamic_terrain_blas;
-    std::vector<gpu::mem::AllocatedBuffer> dynamic_terrain_mesh_buffer;
+    std::vector<gpu::AllocatedBuffer> dynamic_terrain_mesh_buffer;
 
-    gpu::mem::AllocatedBuffer terrain_index_buffer = { };
+    gpu::AllocatedBuffer terrain_index_buffer = { };
 
     engine::DescriptorSet tlas_desc_set = { };
     engine::DescriptorSet shading_desc_set = { };

@@ -1,6 +1,6 @@
 #include "mem.hpp"
 
-namespace racecar::gpu::mem {
+namespace racecar::gpu {
 
 AllocatedBuffer
 create_buffer( size_t alloc_size, VkBufferUsageFlags usage_flags, VmaMemoryUsage memory_usage )
@@ -40,4 +40,4 @@ create_buffer( size_t alloc_size, VkBufferUsageFlags usage_flags, VmaMemoryUsage
     return new_buffer;
 }
 
-} // namespace racecar::gpu::mem
+} // namespace racecar::gpu

@@ -142,7 +142,7 @@ void update_car_tlas(
     gpu::rt::build_tlas( cmd_buf, tlas );
 }
 
-gpu::mem::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mesh& scene_mesh )
+gpu::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mesh& scene_mesh )
 {
     const engine::State& engine = engine::State::GetConst( );
     std::vector<ub_data::PaddedVertex> padded_vertex_data { };
@@ -152,13 +152,13 @@ gpu::mem::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mes
         );
     }
 
-    gpu::mem::AllocatedBuffer padded_vertex_data_buffer = gpu::mem::create_buffer(
+    gpu::AllocatedBuffer padded_vertex_data_buffer = gpu::create_buffer(
         padded_vertex_data.size( ) * sizeof( ub_data::PaddedVertex ),
         VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
         VMA_MEMORY_USAGE_CPU_TO_GPU
     );
 
-    gpu::mem::AllocatedBuffer staging = gpu::mem::create_buffer(
+    gpu::AllocatedBuffer staging = gpu::create_buffer(
         padded_vertex_data.size( ) * sizeof( ub_data::PaddedVertex ),
         VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
         VMA_MEMORY_USAGE_CPU_ONLY
@@ -192,7 +192,7 @@ gpu::mem::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mes
 
 engine::DescriptorSet create_car_desc_set(
     geometry::scene::Mesh& scene_mesh,
-    gpu::mem::AllocatedBuffer& padded_vertex_data_buffer,
+    gpu::AllocatedBuffer& padded_vertex_data_buffer,
     UniformBuffer<ub_data::BLASOffsets>& offset_data,
     engine::Image& lut_brdf,
     atmosphere::AtmosphereBaker& atms_baker,

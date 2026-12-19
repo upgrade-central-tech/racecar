@@ -11,7 +11,7 @@
 namespace racecar {
 
 struct IUniformBuffer {
-    virtual gpu::mem::AllocatedBuffer buffer( size_t ) const = 0;
+    virtual gpu::AllocatedBuffer buffer( size_t ) const = 0;
     virtual void update( size_t frame_idx ) = 0;
     virtual void update_all( ) = 0;
 
@@ -21,14 +21,14 @@ struct IUniformBuffer {
 template <typename T> struct UniformBuffer : IUniformBuffer {
     UniformBuffer( ) = default;
 
-    UniformBuffer( T data, std::vector<gpu::mem::AllocatedBuffer> buffer )
+    UniformBuffer( T data, std::vector<gpu::AllocatedBuffer> buffer )
         : data_( data )
         , buffer_( buffer )
         , dirty_( buffer.size( ), false )
     {
     }
 
-    gpu::mem::AllocatedBuffer buffer( size_t frame_idx ) const override
+    gpu::AllocatedBuffer buffer( size_t frame_idx ) const override
     {
         return buffer_[frame_idx];
     }
@@ -67,17 +67,17 @@ template <typename T> struct UniformBuffer : IUniformBuffer {
 private:
     T data_ = { };
     std::vector<VkDescriptorSetLayout> layout_;
-    std::vector<gpu::mem::AllocatedBuffer> buffer_;
+    std::vector<gpu::AllocatedBuffer> buffer_;
     std::vector<bool> dirty_;
 };
 
 template <typename T> UniformBuffer<T> create_uniform_buffer( T input, size_t frame_overlap )
 {
-    std::vector<gpu::mem::AllocatedBuffer> buffers( frame_overlap );
+    std::vector<gpu::AllocatedBuffer> buffers( frame_overlap );
 
     for ( size_t i = 0; i < frame_overlap; ++i ) {
         try {
-            buffers[i] = gpu::mem::create_buffer(
+            buffers[i] = gpu::create_buffer(
                 sizeof( T ),
                 VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
                 VMA_MEMORY_USAGE_CPU_TO_GPU

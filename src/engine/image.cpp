@@ -343,7 +343,7 @@ Image create_image_from_data(
     }
 
     try {
-        gpu::mem::AllocatedBuffer upload_buffer = gpu::mem::create_buffer(
+        gpu::AllocatedBuffer upload_buffer = gpu::create_buffer(
             data_size,
             VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
             VMA_MEMORY_USAGE_CPU_TO_GPU

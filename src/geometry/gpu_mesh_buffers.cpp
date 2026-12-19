@@ -11,7 +11,7 @@ bool create_mesh_buffers(
     const gpu::Common& vulkan = gpu::Common::GetConst( );
     try {
         mesh_buffers = {
-            .index_buffer = gpu::mem::create_buffer(
+            .index_buffer = gpu::create_buffer(
                 index_buffer_size,
                 VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
                     VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT
@@ -21,7 +21,7 @@ bool create_mesh_buffers(
                 ,
                 VMA_MEMORY_USAGE_GPU_ONLY
             ),
-            .vertex_buffer = gpu::mem::create_buffer(
+            .vertex_buffer = gpu::create_buffer(
                 vertex_buffer_size,
                 VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
                     VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT
@@ -61,7 +61,7 @@ bool upload_mesh_buffers( GPUMeshBuffers& mesh_buffers, void* vertices_data, voi
     const engine::State& engine = engine::State::GetConst( );
     // Upload index + vertex data to GPU
     {
-        gpu::mem::AllocatedBuffer staging = gpu::mem::create_buffer(
+        gpu::AllocatedBuffer staging = gpu::create_buffer(
             mesh_buffers.vertex_buffer_size + mesh_buffers.index_buffer_size,
             VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
             VMA_MEMORY_USAGE_CPU_ONLY

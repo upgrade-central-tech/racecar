@@ -54,6 +54,7 @@ set(RACECAR_SOURCES
     ${GPU_DIR}/vma.cpp
     ${GPU_DIR}/mem.cpp
     ${GPU_DIR}/ray_tracing.cpp
+    ${GPU_DIR}/resource_state.cpp
 
     ${ENGINE_DIR}/execute.cpp
     ${ENGINE_DIR}/state.cpp

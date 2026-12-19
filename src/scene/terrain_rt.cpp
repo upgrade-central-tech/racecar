@@ -23,7 +23,7 @@ void create_mesh_buffers( TerrainRayTracingInfo* info )
 
     for ( uint32_t i = 0; i < engine.frame_overlap; ++i ) {
         info->dynamic_terrain_mesh_buffer.push_back(
-            gpu::mem::create_buffer(
+            gpu::create_buffer(
                 sizeof( TerrainRTVertex ) * TERRAIN_RT_VERTEX_COUNT,
                 VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT |
                     VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR,
@@ -142,14 +142,14 @@ void create_index_buffer( TerrainRayTracingInfo* info )
 
     const size_t byte_size = indices.size( ) * sizeof( uint32_t );
 
-    info->terrain_index_buffer = gpu::mem::create_buffer(
+    info->terrain_index_buffer = gpu::create_buffer(
         byte_size,
         VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT |
             VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR,
         VMA_MEMORY_USAGE_GPU_ONLY
     );
 
-    gpu::mem::AllocatedBuffer staging = gpu::mem::create_buffer(
+    gpu::AllocatedBuffer staging = gpu::create_buffer(
         byte_size,
         VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
         VMA_MEMORY_USAGE_CPU_ONLY

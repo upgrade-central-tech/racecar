@@ -303,7 +303,7 @@ void update_descriptor_set_acceleration_structure_per_frame(
 #endif // RACECAR_RAY_TRACING
 
 void update_descriptor_set_const_storage_buffer(
-    DescriptorSet& desc_set, gpu::mem::AllocatedBuffer storage_buffer, int binding_idx
+    DescriptorSet& desc_set, gpu::AllocatedBuffer storage_buffer, int binding_idx
 )
 {
     const gpu::Common& vulkan = gpu::Common::GetConst( );
@@ -333,7 +333,7 @@ void update_descriptor_set_const_storage_buffer(
 // This is temporary and should eventually be replaced with a proper RWBuffer class
 void update_descriptor_set_storage_buffer_per_frame(
     DescriptorSet& desc_set,
-    const std::vector<gpu::mem::AllocatedBuffer>& storage_buffers,
+    const std::vector<gpu::AllocatedBuffer>& storage_buffers,
     int binding_idx
 )
 {

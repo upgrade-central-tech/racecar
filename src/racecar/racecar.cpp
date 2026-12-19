@@ -234,7 +234,7 @@ void run( bool use_fullscreen )
     offset_data.update_all( );
 
     // Initialize RT vertex data buffer
-    gpu::mem::AllocatedBuffer padded_vertex_data_buffer = create_padded_vertex_data_buffer(
+    gpu::AllocatedBuffer padded_vertex_data_buffer = create_padded_vertex_data_buffer(
         scene_mesh
     );
 

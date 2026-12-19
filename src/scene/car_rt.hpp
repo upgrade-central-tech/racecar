@@ -39,11 +39,11 @@ void update_car_tlas(
     const std::vector<UniformBuffer<ub_data::ModelMat>>& model_mat_uniform_buffers
 );
 
-gpu::mem::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mesh& scene_mesh );
+gpu::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mesh& scene_mesh );
 
 engine::DescriptorSet create_car_desc_set(
     geometry::scene::Mesh& scene_mesh,
-    gpu::mem::AllocatedBuffer& padded_vertex_data_buffer,
+    gpu::AllocatedBuffer& padded_vertex_data_buffer,
     UniformBuffer<ub_data::BLASOffsets>& offset_data,
     engine::Image& lut_brdf,
     atmosphere::AtmosphereBaker& atms_baker,
