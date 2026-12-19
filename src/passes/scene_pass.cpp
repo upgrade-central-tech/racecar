@@ -35,7 +35,7 @@ void create_scene_gfx_pipeline(
                 sampler_desc_set->layouts[frame_index],
             },
             {
-                VkFormat::VK_FORMAT_R16G16B16A16_SFLOAT, // POSITION
+                VkFormat::VK_FORMAT_R32G32B32A32_SFLOAT, // POSITION
                 VkFormat::VK_FORMAT_R16G16B16A16_SFLOAT, // NORMAL
                 VkFormat::VK_FORMAT_R16G16B16A16_SFLOAT, // TANGENT
                 VkFormat::VK_FORMAT_R16G16B16A16_SFLOAT, // UV

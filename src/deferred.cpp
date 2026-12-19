@@ -14,7 +14,7 @@ GBuffers initialize_GBuffers( )
     );
 
     gbuffers.GBuffer_Position = engine::create_gbuffer_image(
-        VkFormat::VK_FORMAT_R16G16B16A16_SFLOAT,
+        VkFormat::VK_FORMAT_R32G32B32A32_SFLOAT,
         VK_SAMPLE_COUNT_1_BIT
     );
 

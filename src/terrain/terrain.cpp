@@ -331,7 +331,7 @@ void initialize_terrain(
                 terrain.terrain_computed_data_buffer_read_desc_set.layouts[0],
             },
             {
-                VK_FORMAT_R16G16B16A16_SFLOAT, // POSITION
+                VK_FORMAT_R32G32B32A32_SFLOAT, // POSITION
                 VK_FORMAT_R16G16B16A16_SFLOAT, // NORMAL
                 VK_FORMAT_R16G16B16A16_SFLOAT, // ALBEDO
                 VK_FORMAT_R16G16B16A16_SFLOAT, // PACKED DATA
