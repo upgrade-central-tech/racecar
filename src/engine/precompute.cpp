@@ -1,6 +1,6 @@
 #include "precompute.hpp"
 
-#include "../vk/create.hpp"
+#include "../gpu/create.hpp"
 
 namespace racecar::engine {
 

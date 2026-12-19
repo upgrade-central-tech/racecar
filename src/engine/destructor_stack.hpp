@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../vk/vma.hpp"
+#include "../gpu/vma.hpp"
 
 #include <volk.h>
 

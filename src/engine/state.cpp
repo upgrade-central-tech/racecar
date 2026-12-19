@@ -2,7 +2,7 @@
 
 #include "../constants.hpp"
 #include "../log.hpp"
-#include "../vk/create.hpp"
+#include "../gpu/create.hpp"
 
 #include <algorithm>
 #include <functional>

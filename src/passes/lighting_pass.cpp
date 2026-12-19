@@ -4,7 +4,7 @@
 #include "../engine/gfx_task.hpp"
 #include "../engine/pipeline_barrier.hpp"
 #include "../geometry/quad.hpp"
-#include "../vk/create.hpp"
+#include "../gpu/create.hpp"
 
 namespace racecar {
 

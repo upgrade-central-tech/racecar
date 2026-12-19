@@ -9,7 +9,7 @@
 #include "../engine/ub_data.hpp"
 #include "../engine/uniform_buffer.hpp"
 #include "../geometry/scene_mesh.hpp"
-#include "../vk/ray_tracing.hpp"
+#include "../gpu/ray_tracing.hpp"
 #include "scene.hpp"
 
 #include <vector>

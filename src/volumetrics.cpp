@@ -12,9 +12,9 @@
 #include "engine/task_list.hpp"
 #include "geometry/quad.hpp"
 #include "settings.h"
-#include "vk/common.hpp"
-#include "vk/create.hpp"
-#include "vk/utility.hpp"
+#include "gpu/common.hpp"
+#include "gpu/create.hpp"
+#include "gpu/utility.hpp"
 
 #include <glm/gtc/constants.hpp>
 #include <vulkan/vulkan_core.h>

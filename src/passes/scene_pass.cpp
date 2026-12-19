@@ -2,7 +2,7 @@
 
 #include "../engine/draw_task.hpp"
 #include "../engine/task_list.hpp"
-#include "../vk/create.hpp"
+#include "../gpu/create.hpp"
 
 namespace racecar {
 

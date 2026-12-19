@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../vk/vulkan_hpp.hpp"
+#include "../gpu/vulkan_hpp.hpp"
 #include "image.h"
 
 #include <vector>

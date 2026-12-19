@@ -2,8 +2,8 @@
 
 #include "../imgui/imgui.h"
 #include "../imgui/imgui_impl_vulkan.h"
-#include "../vk/create.hpp"
-#include "../vk/utility.hpp"
+#include "../gpu/create.hpp"
+#include "../gpu/utility.hpp"
 #include "task_list.hpp"
 
 #include <glm/ext/matrix_clip_space.hpp>

@@ -3,7 +3,7 @@
 #include "terrain_rt.hpp"
 
 #include "../engine/state.hpp"
-#include "../vk/create.hpp"
+#include "../gpu/create.hpp"
 
 namespace racecar {
 

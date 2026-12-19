@@ -1,6 +1,6 @@
 #include "blit_task.hpp"
 
-#include "../vk/utility.hpp"
+#include "../gpu/utility.hpp"
 
 namespace racecar::engine {
 

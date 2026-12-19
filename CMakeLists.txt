@@ -7,7 +7,7 @@ option(RACECAR_ENABLE_RAY_TRACING "Build racecar with ray tracing (ray query) su
 option(RACECAR_ENABLE_DEV "Build racecar with development-only tooling" ON)
 
 set(SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
-set(VK_DIR "${SRC_DIR}/vk")
+set(GPU_DIR "${SRC_DIR}/gpu")
 set(ENGINE_DIR "${SRC_DIR}/engine")
 set(POST_DIR "${ENGINE_DIR}/post")
 set(GEOMETRY_DIR "${SRC_DIR}/geometry")
@@ -48,12 +48,12 @@ set(RACECAR_SOURCES
 
     ${DEMO_DIR}/car_animation.cpp
 
-    ${VK_DIR}/common.cpp
-    ${VK_DIR}/create.cpp
-    ${VK_DIR}/utility.cpp
-    ${VK_DIR}/vma.cpp
-    ${VK_DIR}/mem.cpp
-    ${VK_DIR}/ray_tracing.cpp
+    ${GPU_DIR}/common.cpp
+    ${GPU_DIR}/create.cpp
+    ${GPU_DIR}/utility.cpp
+    ${GPU_DIR}/vma.cpp
+    ${GPU_DIR}/mem.cpp
+    ${GPU_DIR}/ray_tracing.cpp
 
     ${ENGINE_DIR}/execute.cpp
     ${ENGINE_DIR}/state.cpp
@@ -298,7 +298,7 @@ function(racecar_configure_target TARGET)
         VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1
         VULKAN_HPP_NO_CONSTRUCTORS
     )
-    target_precompile_headers(${TARGET} PRIVATE "${SRC_DIR}/vk/vulkan_hpp.hpp")
+    target_precompile_headers(${TARGET} PRIVATE "${SRC_DIR}/gpu/vulkan_hpp.hpp")
 
     if (RACECAR_ENABLE_DEV)
         target_compile_definitions(${TARGET} PRIVATE RACECAR_DEV=1)

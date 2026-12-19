@@ -2,7 +2,7 @@
 
 #include "../context.hpp"
 #include "../orbit_camera.hpp"
-#include "../vk/mem.hpp"
+#include "../gpu/mem.hpp"
 #include "descriptors.hpp"
 #include "game/gamestate.h"
 #include "imm_submit.hpp"

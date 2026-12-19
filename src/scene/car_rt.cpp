@@ -4,7 +4,7 @@
 
 #include "../engine/descriptors.hpp"
 #include "../engine/image.h"
-#include "../vk/create.hpp"
+#include "../gpu/create.hpp"
 
 #include <algorithm>
 #include <cstring>

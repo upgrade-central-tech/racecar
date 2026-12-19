@@ -1,6 +1,6 @@
 #include "transparency_pass.hpp"
 
-#include "vk/create.hpp"
+#include "gpu/create.hpp"
 
 #include <vulkan/vulkan_core.h>
 

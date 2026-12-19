@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../engine/state.hpp"
-#include "../vk/common.hpp"
+#include "../gpu/common.hpp"
 #include "gpu_mesh_buffers.hpp"
 
 #include <glm/glm.hpp>

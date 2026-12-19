@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../engine/state.hpp"
-#include "../vk/mem.hpp"
-#include "../vk/vma.hpp"
+#include "../gpu/mem.hpp"
+#include "../gpu/vma.hpp"
 
 #include <volk.h>
 

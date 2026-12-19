@@ -1,6 +1,6 @@
 #include "destructor_stack.hpp"
 
-#include "../vk/mem.hpp"
+#include "../gpu/mem.hpp"
 
 void DestructorStack::execute_cleanup( )
 {

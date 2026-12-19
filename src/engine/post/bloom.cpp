@@ -3,7 +3,7 @@
 #include "../../gui.hpp"
 #include "../../log.hpp"
 #include "../../settings.h"
-#include "../../vk/create.hpp"
+#include "../../gpu/create.hpp"
 
 namespace racecar::engine::post {
 

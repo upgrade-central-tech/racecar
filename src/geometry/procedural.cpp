@@ -3,9 +3,9 @@
 #include "../engine/descriptor_set.hpp"
 #include "../engine/image.h"
 #include "../engine/pipeline.hpp"
-#include "../vk/create.hpp"
-#include "../vk/mem.hpp"
-#include "../vk/utility.hpp"
+#include "../gpu/create.hpp"
+#include "../gpu/mem.hpp"
+#include "../gpu/utility.hpp"
 
 #include <stb_image.h>
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../vk/common.hpp"
+#include "../gpu/common.hpp"
 #include "state.hpp"
 
 #include <optional>

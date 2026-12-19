@@ -10,7 +10,7 @@
 #include "geometry/quad.hpp"
 #include "gui.hpp"
 #include "log.hpp"
-#include "vk/create.hpp"
+#include "gpu/create.hpp"
 
 #include <glm/gtc/constants.hpp>
 #include <glm/gtx/compatibility.hpp>

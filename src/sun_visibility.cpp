@@ -7,8 +7,8 @@
 #include "engine/ub_data.hpp"
 #include "engine/uniform_buffer.hpp"
 #include "terrain/terrain.hpp"
-#include "vk/common.hpp"
-#include "vk/create.hpp"
+#include "gpu/common.hpp"
+#include "gpu/create.hpp"
 
 #include <vulkan/vulkan_core.h>
 

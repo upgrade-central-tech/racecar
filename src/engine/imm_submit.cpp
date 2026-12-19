@@ -1,7 +1,7 @@
 #include "imm_submit.hpp"
 
 #include "../log.hpp"
-#include "../vk/create.hpp"
+#include "../gpu/create.hpp"
 
 namespace racecar::engine {
 

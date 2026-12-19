@@ -4,7 +4,7 @@
 #include "engine/image.h"
 #include "engine/pipeline_barrier.hpp"
 #include "engine/state.hpp"
-#include "vk/common.hpp"
+#include "gpu/common.hpp"
 
 namespace racecar::deferred {
 

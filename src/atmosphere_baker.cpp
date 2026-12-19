@@ -3,8 +3,8 @@
 #include "engine/image.h"
 #include "engine/pipeline.hpp"
 #include "lut_sets.hpp"
-#include "vk/create.hpp"
-#include "vk/utility.hpp"
+#include "gpu/create.hpp"
+#include "gpu/utility.hpp"
 
 #include <string_view>
 

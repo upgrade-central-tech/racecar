@@ -3,8 +3,8 @@
 #include "reflection_mip_chain.hpp"
 
 #include "../engine/pipeline_barrier.hpp"
-#include "../vk/common.hpp"
-#include "../vk/create.hpp"
+#include "../gpu/common.hpp"
+#include "../gpu/create.hpp"
 
 #include <algorithm>
 
