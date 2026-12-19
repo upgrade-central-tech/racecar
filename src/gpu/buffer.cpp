@@ -1,4 +1,4 @@
-#include "mem.hpp"
+#include "buffer.hpp"
 
 namespace racecar::gpu {
 

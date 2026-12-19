@@ -2,7 +2,7 @@
 
 #include "../engine/image.h"
 #include "../engine/state.hpp"
-#include "../gpu/mem.hpp"
+#include "../gpu/buffer.hpp"
 
 #include <filesystem>
 

@@ -3,7 +3,7 @@
 #include "ray_tracing.hpp"
 
 #include "../log.hpp"
-#include "mem.hpp"
+#include "buffer.hpp"
 
 namespace racecar::gpu::rt {
 

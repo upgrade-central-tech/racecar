@@ -6,7 +6,7 @@
 #include "engine/task_list.hpp"
 #include "engine/ub_data.hpp"
 #include "engine/uniform_buffer.hpp"
-#include "gpu/mem.hpp"
+#include "gpu/buffer.hpp"
 
 #include <volk.h>
 
