@@ -112,6 +112,7 @@ add_library(imgui
 )
 
 find_package(volk CONFIG REQUIRED)
+find_package(VulkanHeaders CONFIG REQUIRED)
 find_package(VulkanMemoryAllocator CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(SDL3 CONFIG REQUIRED)
@@ -293,6 +294,12 @@ function(racecar_configure_target TARGET)
         RACECAR_WORKING_DIR="${CMAKE_CURRENT_BINARY_DIR}"
     )
 
+    target_compile_definitions(${TARGET} PRIVATE
+        VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1
+        VULKAN_HPP_NO_CONSTRUCTORS
+    )
+    target_precompile_headers(${TARGET} PRIVATE "${SRC_DIR}/vk/vulkan_hpp.hpp")
+
     if (RACECAR_ENABLE_DEV)
         target_compile_definitions(${TARGET} PRIVATE RACECAR_DEV=1)
     else()
@@ -336,6 +343,7 @@ function(racecar_configure_target TARGET)
     target_link_libraries(${TARGET} PRIVATE
         imgui
         volk::volk
+        Vulkan::Headers
         GPUOpen::VulkanMemoryAllocator
         glm::glm
         SDL3::SDL3

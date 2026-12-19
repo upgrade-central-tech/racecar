@@ -68,7 +68,7 @@ void create_depth_ms_prepass(
             VK_SAMPLE_COUNT_4_BIT,
             false,
             true,
-            vk::create::shader_module( DEPTH_PREPASS_SHADER_MODULE_PATH ),
+            gpu::create::shader_module( DEPTH_PREPASS_SHADER_MODULE_PATH ),
             engine::ShaderEntryPointStrings::defaults( ),
             false,
             false

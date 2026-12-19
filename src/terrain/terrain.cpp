@@ -48,7 +48,7 @@ void initialize_terrain(
     const TerrainLightingInfo& lighting_info
 )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     const engine::State& engine = engine::State::GetConst( );
     // Generate enough information for just one planar quad. Expand it later on arbitrarily
     [[maybe_unused]] int32_t size = 1;
@@ -340,7 +340,7 @@ void initialize_terrain(
             VK_SAMPLE_COUNT_1_BIT,
             false,
             true,
-            vk::create::shader_module( TERRAIN_SHADER_PREPASS_MODULE_PATH ),
+            gpu::create::shader_module( TERRAIN_SHADER_PREPASS_MODULE_PATH ),
             engine::ShaderEntryPointStrings::defaults( ),
             true,
             false
@@ -367,7 +367,7 @@ void initialize_terrain(
         VK_SAMPLE_COUNT_1_BIT,
         false,
         false,
-        vk::create::shader_module( TERRAIN_SHADER_PREPASS_MODULE_PATH ),
+        gpu::create::shader_module( TERRAIN_SHADER_PREPASS_MODULE_PATH ),
         {
             .vertex_entry_name = engine::DEFAULT_VERTEX_ENTRY_NAME,
             .tess_control_entry_name = engine::DEFAULT_TESS_CONTROL_ENTRY_NAME,
@@ -490,7 +490,7 @@ void initialize_terrain(
             terrain.gamestate_desc_set->layouts[0],
             terrain.terrain_computed_data_buffer_write_desc_set.layouts[0],
         },
-        vk::create::shader_module( TERRAIN_DATA_COMPUTE_MODULE_PATH ),
+        gpu::create::shader_module( TERRAIN_DATA_COMPUTE_MODULE_PATH ),
         "cs_terrain_data_compute"
     );
 
@@ -542,7 +542,7 @@ void initialize_terrain_draw_pipeline(
             terrain.sun_visibility_desc_set->layouts[0],
             terrain.ao_read_desc_set->layouts[0],
         },
-        vk::create::shader_module( TERRAIN_SHADER_LIGHTING_MODULE_PATH ),
+        gpu::create::shader_module( TERRAIN_SHADER_LIGHTING_MODULE_PATH ),
         "cs_terrain_draw"
     );
 }
@@ -594,12 +594,12 @@ void draw_terrain_prepass(
             .image_barriers =
                 {
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_NONE,
-                        .src_access = VK_ACCESS_2_NONE,
-                        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_GENERAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eNone,
+                        .src_access = vk::AccessFlagBits2::eNone,
+                        .src_layout = vk::ImageLayout::eUndefined,
+                        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderStorageWrite,
+                        .dst_layout = vk::ImageLayout::eGeneral,
                         .image = &terrain.terrain_computed_data_buffer,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
@@ -620,15 +620,15 @@ void draw_terrain_prepass(
             .image_barriers =
                 {
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_GENERAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT |
-                            VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT |
-                            VK_PIPELINE_STAGE_2_TESSELLATION_CONTROL_SHADER_BIT |
-                            VK_PIPELINE_STAGE_2_TESSELLATION_EVALUATION_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .src_access = vk::AccessFlagBits2::eShaderStorageWrite,
+                        .src_layout = vk::ImageLayout::eGeneral,
+                        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader |
+                            vk::PipelineStageFlagBits2::eFragmentShader |
+                            vk::PipelineStageFlagBits2::eTessellationControlShader |
+                            vk::PipelineStageFlagBits2::eTessellationEvaluationShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderRead,
+                        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
                         .image = &terrain.terrain_computed_data_buffer,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },

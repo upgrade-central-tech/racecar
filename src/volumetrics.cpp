@@ -41,7 +41,7 @@ constexpr float CLOUD_RESET_SUN_ANGLE = glm::pi<float>( ) / 180.f;
 
 Volumetric initialize( )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     Volumetric volumetric;
     geometry::quad::Mesh& scene_mesh = volumetric.scene_mesh;
@@ -155,7 +155,7 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
             2
         );
 
-        VkShaderModule generate_cumulus_module = vk::create::shader_module(
+        VkShaderModule generate_cumulus_module = gpu::create::shader_module(
             "../shaders/clouds/cs_generate_cumulus.spv"
         );
 
@@ -166,7 +166,7 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
         );
 
         engine::immediate_submit( engine.immediate_submit, [&]( VkCommandBuffer command_buffer ) {
-            vk::utility::transition_image(
+            gpu::utility::transition_image(
                 command_buffer,
                 volumetric.cumulus_map.vk_image,
                 VK_IMAGE_LAYOUT_UNDEFINED,
@@ -200,7 +200,7 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
 
             vkCmdDispatch( command_buffer, x_groups, y_groups, 1 );
 
-            vk::utility::transition_image(
+            gpu::utility::transition_image(
                 command_buffer,
                 volumetric.cumulus_map.vk_image,
                 VK_IMAGE_LAYOUT_GENERAL,
@@ -238,7 +238,7 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
             0
         );
 
-        VkShaderModule generate_low_freq_module = vk::create::shader_module(
+        VkShaderModule generate_low_freq_module = gpu::create::shader_module(
             "../shaders/clouds/cs_generate_low_frequency.spv"
         );
 
@@ -249,7 +249,7 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
         );
 
         engine::immediate_submit( engine.immediate_submit, [&]( VkCommandBuffer command_buffer ) {
-            vk::utility::transition_image(
+            gpu::utility::transition_image(
                 command_buffer,
                 volumetric.low_freq_noise.vk_image,
                 VK_IMAGE_LAYOUT_UNDEFINED,
@@ -284,7 +284,7 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
 
             vkCmdDispatch( command_buffer, x_groups, y_groups, z_groups );
 
-            vk::utility::transition_image(
+            gpu::utility::transition_image(
                 command_buffer,
                 volumetric.low_freq_noise.vk_image,
                 VK_IMAGE_LAYOUT_GENERAL,
@@ -322,7 +322,7 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
             1
         );
 
-        VkShaderModule generate_high_freq_module = vk::create::shader_module(
+        VkShaderModule generate_high_freq_module = gpu::create::shader_module(
             "../shaders/clouds/cs_generate_high_frequency.spv"
         );
 
@@ -333,7 +333,7 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
         );
 
         engine::immediate_submit( engine.immediate_submit, [&]( VkCommandBuffer command_buffer ) {
-            vk::utility::transition_image(
+            gpu::utility::transition_image(
                 command_buffer,
                 volumetric.high_freq_noise.vk_image,
                 VK_IMAGE_LAYOUT_UNDEFINED,
@@ -368,7 +368,7 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
 
             vkCmdDispatch( command_buffer, x_groups, y_groups, z_groups );
 
-            vk::utility::transition_image(
+            gpu::utility::transition_image(
                 command_buffer,
                 volumetric.high_freq_noise.vk_image,
                 VK_IMAGE_LAYOUT_GENERAL,
@@ -487,46 +487,46 @@ void draw_volumetric(
             .image_barriers =
                 {
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_NONE,
-                        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-                        .dst_access = VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT |
-                            VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eFragmentShader,
+                        .src_access = vk::AccessFlagBits2::eNone,
+                        .src_layout = vk::ImageLayout::eUndefined,
+                        .dst_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                        .dst_access = vk::AccessFlagBits2::eColorAttachmentRead |
+                            vk::AccessFlagBits2::eColorAttachmentWrite,
+                        .dst_layout = vk::ImageLayout::eColorAttachmentOptimal,
                         .image = &volumetric.cloud_buffer[0],
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_NONE,
-                        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-                        .dst_access = VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT |
-                            VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eFragmentShader,
+                        .src_access = vk::AccessFlagBits2::eNone,
+                        .src_layout = vk::ImageLayout::eUndefined,
+                        .dst_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                        .dst_access = vk::AccessFlagBits2::eColorAttachmentRead |
+                            vk::AccessFlagBits2::eColorAttachmentWrite,
+                        .dst_layout = vk::ImageLayout::eColorAttachmentOptimal,
                         .image = &volumetric.cloud_depth[0],
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_NONE,
-                        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-                        .dst_access = VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT |
-                            VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eFragmentShader,
+                        .src_access = vk::AccessFlagBits2::eNone,
+                        .src_layout = vk::ImageLayout::eUndefined,
+                        .dst_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                        .dst_access = vk::AccessFlagBits2::eColorAttachmentRead |
+                            vk::AccessFlagBits2::eColorAttachmentWrite,
+                        .dst_layout = vk::ImageLayout::eColorAttachmentOptimal,
                         .image = &volumetric.cloud_rotating_buffer,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_NONE,
-                        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-                        .dst_access = VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT |
-                            VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eFragmentShader,
+                        .src_access = vk::AccessFlagBits2::eNone,
+                        .src_layout = vk::ImageLayout::eUndefined,
+                        .dst_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                        .dst_access = vk::AccessFlagBits2::eColorAttachmentRead |
+                            vk::AccessFlagBits2::eColorAttachmentWrite,
+                        .dst_layout = vk::ImageLayout::eColorAttachmentOptimal,
                         .image = &volumetric.cloud_rotating_depth,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
@@ -597,7 +597,7 @@ void draw_volumetric(
 
         engine::update_descriptor_set_sampler(
             resolve_desc_set,
-            vk::Common::GetConst( ).global_samplers.linear_sampler,
+            gpu::Common::GetConst( ).global_samplers.linear_sampler,
             3
         );
 
@@ -638,7 +638,7 @@ void draw_volumetric(
             VK_SAMPLE_COUNT_1_BIT,
             false,
             true,
-            vk::create::shader_module( VOLUMETRIC_SHADER_MODULE_PATH ),
+            gpu::create::shader_module( VOLUMETRIC_SHADER_MODULE_PATH ),
             engine::ShaderEntryPointStrings {
                 .vertex_entry_name = engine::DEFAULT_VERTEX_ENTRY_NAME,
                 .tess_control_entry_name = engine::DEFAULT_TESS_CONTROL_ENTRY_NAME,
@@ -688,7 +688,7 @@ void draw_volumetric(
         VK_SAMPLE_COUNT_1_BIT,
         false,
         true,
-        vk::create::shader_module( VOLUMETRIC_SHADER_MODULE_PATH ),
+        gpu::create::shader_module( VOLUMETRIC_SHADER_MODULE_PATH ),
         engine::ShaderEntryPointStrings {
             .vertex_entry_name = engine::DEFAULT_VERTEX_ENTRY_NAME,
             .tess_control_entry_name = engine::DEFAULT_TESS_CONTROL_ENTRY_NAME,
@@ -747,22 +747,22 @@ void draw_volumetric(
             .image_barriers =
                 {
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-                        .src_access = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                        .src_access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                        .src_layout = vk::ImageLayout::eColorAttachmentOptimal,
+                        .dst_stage = vk::PipelineStageFlagBits2::eFragmentShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderRead,
+                        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
                         .image = &volumetric.cloud_rotating_buffer,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-                        .src_access = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                        .src_access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                        .src_layout = vk::ImageLayout::eColorAttachmentOptimal,
+                        .dst_stage = vk::PipelineStageFlagBits2::eFragmentShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderRead,
+                        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
                         .image = &volumetric.cloud_rotating_depth,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
@@ -783,7 +783,7 @@ void draw_volumetric(
         VK_SAMPLE_COUNT_1_BIT,
         false,
         true,
-        vk::create::shader_module( VOLUMETRIC_RESOLVE_SHADER_MODULE_PATH ),
+        gpu::create::shader_module( VOLUMETRIC_RESOLVE_SHADER_MODULE_PATH ),
         engine::ShaderEntryPointStrings::defaults( ),
         false,
         false
@@ -833,22 +833,22 @@ void draw_volumetric(
             .image_barriers =
                 {
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-                        .src_access = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                        .src_access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                        .src_layout = vk::ImageLayout::eColorAttachmentOptimal,
+                        .dst_stage = vk::PipelineStageFlagBits2::eFragmentShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderRead,
+                        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
                         .image = &volumetric.cloud_buffer[0],
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-                        .src_access = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                        .src_access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                        .src_layout = vk::ImageLayout::eColorAttachmentOptimal,
+                        .dst_stage = vk::PipelineStageFlagBits2::eFragmentShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderRead,
+                        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
                         .image = &volumetric.cloud_depth[0],
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
@@ -878,7 +878,7 @@ void draw_volumetric(
             VK_SAMPLE_COUNT_1_BIT,
             true,
             true,
-            vk::create::shader_module( VOLUMETRIC_COMPOSITE_SHADER_MODULE_PATH ),
+            gpu::create::shader_module( VOLUMETRIC_COMPOSITE_SHADER_MODULE_PATH ),
             engine::ShaderEntryPointStrings::defaults( ),
             false,
             false

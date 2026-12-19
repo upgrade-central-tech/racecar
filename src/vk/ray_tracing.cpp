@@ -5,7 +5,7 @@
 #include "../log.hpp"
 #include "mem.hpp"
 
-namespace racecar::vk::rt {
+namespace racecar::gpu::rt {
 
 RayTracingProperties query_rt_properties( VkPhysicalDevice physical_device )
 {
@@ -209,7 +209,7 @@ void alloc_blas(
         .type = VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR,
         .deviceAddress = blas.device_address,
     };
-    vk::check(
+    gpu::check(
         vkCreateAccelerationStructureKHR( device, &asCI, nullptr, &blas.handle ),
         "Failed to call vkCreateAccelerationStructureKHR for BLAS"
     );
@@ -507,7 +507,7 @@ void alloc_tlas(
         .type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR,
         .deviceAddress = tlas.device_address,
     };
-    vk::check(
+    gpu::check(
         vkCreateAccelerationStructureKHR( device, &asCI, nullptr, &tlas.handle ),
         "Failed to call vkCreateAccelerationStructureKHR for TLAS"
     );

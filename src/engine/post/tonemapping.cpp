@@ -46,7 +46,7 @@ TonemappingPass add_tonemapping( const Image& input, const Image& output, TaskLi
         {
             .pipeline = engine::create_compute_pipeline(
                 { pass.uniform_desc_set->layouts[0] },
-                vk::create::shader_module( TONEMAPPING_SHADER_PATH ),
+                gpu::create::shader_module( TONEMAPPING_SHADER_PATH ),
                 "cs_main"
             ),
             .descriptor_sets = { pass.uniform_desc_set.get( ) },

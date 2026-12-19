@@ -89,7 +89,7 @@ void update_descriptor_set_image_array(
     uint32_t array_count
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     if ( imgs.empty( ) || array_count == 0 ) {
         return;
@@ -127,7 +127,7 @@ void update_descriptor_set_image(
     DescriptorSet& desc_set, const Image& rw_img, VkImageLayout img_layout, int binding_idx
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     for ( size_t i = 0; i < engine.frame_overlap; ++i ) {
         const Image& alloc_image = rw_img;
@@ -161,7 +161,7 @@ void update_descriptor_set_image_mip(
     size_t mip
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     for ( size_t i = 0; i < engine.frame_overlap; ++i ) {
         const Image& alloc_image = rw_img;
@@ -191,7 +191,7 @@ void update_descriptor_set_depth_image(
     DescriptorSet& desc_set, const Image& depth_img, int binding_idx
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     for ( size_t i = 0; i < engine.frame_overlap; ++i ) {
         const Image& img = depth_img;
@@ -216,7 +216,7 @@ void update_descriptor_set_depth_image(
 
 void update_descriptor_set_sampler( DescriptorSet& desc_set, VkSampler sampler, int binding_idx )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     for ( size_t i = 0; i < engine.frame_overlap; ++i ) {
         VkDescriptorImageInfo desc_image_info = {
@@ -243,7 +243,7 @@ void update_descriptor_set_acceleration_structure(
     DescriptorSet& desc_set, VkAccelerationStructureKHR tlas, int binding_idx
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     for ( size_t i = 0; i < engine.frame_overlap; ++i ) {
         VkWriteDescriptorSetAccelerationStructureKHR desc_as_info = {
@@ -270,7 +270,7 @@ void update_descriptor_set_acceleration_structure_per_frame(
     DescriptorSet& desc_set, const std::vector<VkAccelerationStructureKHR>& tlases, int binding_idx
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
 
     if ( tlases.size( ) != engine.frame_overlap ) {
@@ -303,10 +303,10 @@ void update_descriptor_set_acceleration_structure_per_frame(
 #endif // RACECAR_RAY_TRACING
 
 void update_descriptor_set_const_storage_buffer(
-    DescriptorSet& desc_set, vk::mem::AllocatedBuffer storage_buffer, int binding_idx
+    DescriptorSet& desc_set, gpu::mem::AllocatedBuffer storage_buffer, int binding_idx
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     VkBuffer buffer = storage_buffer.handle;
 
@@ -333,11 +333,11 @@ void update_descriptor_set_const_storage_buffer(
 // This is temporary and should eventually be replaced with a proper RWBuffer class
 void update_descriptor_set_storage_buffer_per_frame(
     DescriptorSet& desc_set,
-    const std::vector<vk::mem::AllocatedBuffer>& storage_buffers,
+    const std::vector<gpu::mem::AllocatedBuffer>& storage_buffers,
     int binding_idx
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
 
     if ( storage_buffers.size( ) != engine.frame_overlap ) {

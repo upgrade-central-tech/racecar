@@ -28,7 +28,7 @@ void initialize_debug_texture_pass(
 )
 {
     const engine::State& engine = engine::State::GetConst( );
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
 
     if ( textures.empty( ) ) {
         return;
@@ -79,7 +79,7 @@ void initialize_debug_texture_pass(
             pass.texture_desc_set.layouts[0],
             pass.output_desc_set.layouts[0],
         },
-        vk::create::shader_module( DEBUG_TEXTURE_SHADER_PATH ),
+        gpu::create::shader_module( DEBUG_TEXTURE_SHADER_PATH ),
         "cs_debug_texture"
     );
 

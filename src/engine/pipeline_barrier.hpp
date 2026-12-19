@@ -1,8 +1,7 @@
 #pragma once
 
+#include "../vk/vulkan_hpp.hpp"
 #include "image.h"
-
-#include <volk.h>
 
 #include <vector>
 
@@ -11,41 +10,41 @@ namespace racecar::engine {
 struct BufferBarrier {
     /// The buffer to surround the barrier
     /// Per-frame resource
-    std::vector<vk::mem::AllocatedBuffer> buffer;
+    std::vector<gpu::mem::AllocatedBuffer> buffer;
 
     /// the stage that the previous commands must reach
-    VkPipelineStageFlags2 src_stage;
+    vk::PipelineStageFlags2 src_stage;
 
     /// the data write type that must be available to stages after this
-    VkAccessFlags2 src_access;
+    vk::AccessFlags2 src_access;
 
     /// the stage at which the following commands must wait
-    VkPipelineStageFlags2 dst_stage;
+    vk::PipelineStageFlags2 dst_stage;
 
     /// the data read type that the following commands will read it through
-    VkAccessFlags2 dst_access;
+    vk::AccessFlags2 dst_access;
 
     VkBufferMemoryBarrier2 get_vk( size_t idx ) const;
 };
 
 struct ImageBarrier {
     /// the stage that the previous commands must reach
-    VkPipelineStageFlags2 src_stage;
+    vk::PipelineStageFlags2 src_stage;
 
     /// the data write type that must be available to stages after this
-    VkAccessFlags2 src_access;
+    vk::AccessFlags2 src_access;
 
     /// the layout of the image in the previous stage
-    VkImageLayout src_layout;
+    vk::ImageLayout src_layout;
 
     /// the stage at which the following commands must wait
-    VkPipelineStageFlags2 dst_stage;
+    vk::PipelineStageFlags2 dst_stage;
 
     /// the data read type that the following commands will read it through
-    VkAccessFlags2 dst_access;
+    vk::AccessFlags2 dst_access;
 
     /// the layout of the image we want to transition to
-    VkImageLayout dst_layout;
+    vk::ImageLayout dst_layout;
 
     /// Non-owning. Must outlive the task list.
     Image* image = nullptr;

@@ -10,7 +10,7 @@ Mesh* Mesh::instance = nullptr;
 
 Mesh create( )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     Mesh mesh = {
         .vertices =
@@ -28,13 +28,13 @@ Mesh create( )
 
     try {
         mesh.mesh_buffers = {
-            .index_buffer = vk::mem::create_buffer(
+            .index_buffer = gpu::mem::create_buffer(
                 index_buffer_size,
                 VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
                     VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
                 VMA_MEMORY_USAGE_GPU_ONLY
             ),
-            .vertex_buffer = vk::mem::create_buffer(
+            .vertex_buffer = gpu::mem::create_buffer(
                 vertex_buffer_size,
                 VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
                     VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
@@ -61,7 +61,7 @@ Mesh create( )
 
     // Upload index + vertex data to GPU
     {
-        vk::mem::AllocatedBuffer staging = vk::mem::create_buffer(
+        gpu::mem::AllocatedBuffer staging = gpu::mem::create_buffer(
             vertex_buffer_size + index_buffer_size,
             VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
             VMA_MEMORY_USAGE_CPU_ONLY

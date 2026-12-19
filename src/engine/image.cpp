@@ -146,12 +146,12 @@ Image allocate_vma_image(
     VkImageUsageFlags usage_flags
 )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     Image allocated_image;
     allocated_image.image_extent = extent;
     allocated_image.image_format = format;
 
-    VkImageCreateInfo image_info = vk::create::image_info(
+    VkImageCreateInfo image_info = gpu::create::image_info(
         format,
         image_type,
         mip_levels,
@@ -166,7 +166,7 @@ Image allocate_vma_image(
             .usage = VMA_MEMORY_USAGE_GPU_ONLY,
             .requiredFlags = VkMemoryPropertyFlags( VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT ),
         };
-        vk::check(
+        gpu::check(
             vmaCreateImage(
                 vulkan.allocator,
                 &image_info,
@@ -190,14 +190,14 @@ Image allocate_vma_image(
             ? VK_IMAGE_VIEW_TYPE_2D
             : VK_IMAGE_VIEW_TYPE_3D;
 
-        VkImageViewCreateInfo image_view_info = vk::create::image_view_info(
+        VkImageViewCreateInfo image_view_info = gpu::create::image_view_info(
             format,
             allocated_image.vk_image,
             image_view_type,
             format == VK_FORMAT_D32_SFLOAT ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT
         );
         image_view_info.subresourceRange.levelCount = image_info.mipLevels;
-        vk::check(
+        gpu::check(
             vkCreateImageView(
                 vulkan.device,
                 &image_view_info,
@@ -214,7 +214,7 @@ Image allocate_vma_image(
                     ? VK_IMAGE_VIEW_TYPE_2D
                     : VK_IMAGE_VIEW_TYPE_3D;
 
-                VkImageViewCreateInfo image_view_info = vk::create::image_view_info(
+                VkImageViewCreateInfo image_view_info = gpu::create::image_view_info(
                     format,
                     allocated_image.vk_image,
                     image_view_type,
@@ -226,7 +226,7 @@ Image allocate_vma_image(
                 image_view_info.subresourceRange.levelCount = 1;
 
                 VkImageView mip_view;
-                vk::check(
+                gpu::check(
                     vkCreateImageView( vulkan.device, &image_view_info, nullptr, &mip_view ),
                     "Failed to create image view"
                 );
@@ -329,7 +329,7 @@ Image create_image_from_data(
 {
     const engine::State& engine = engine::State::GetConst( );
     const size_t data_size = extent.depth * extent.width * extent.height *
-        vk::utility::bytes_from_format( format );
+        gpu::utility::bytes_from_format( format );
 
     Image new_image;
 
@@ -343,7 +343,7 @@ Image create_image_from_data(
     }
 
     try {
-        vk::mem::AllocatedBuffer upload_buffer = vk::mem::create_buffer(
+        gpu::mem::AllocatedBuffer upload_buffer = gpu::mem::create_buffer(
             data_size,
             VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
             VMA_MEMORY_USAGE_CPU_TO_GPU
@@ -367,7 +367,7 @@ Image create_image_from_data(
                 ? VK_IMAGE_ASPECT_DEPTH_BIT
                 : VK_IMAGE_ASPECT_COLOR_BIT;
 
-            vk::utility::transition_image_mips(
+            gpu::utility::transition_image_mips(
                 command_buffer,
                 new_image.vk_image,
                 VK_IMAGE_LAYOUT_UNDEFINED,
@@ -410,7 +410,7 @@ Image create_image_from_data(
                     command_buffer
                 );
             } else {
-                vk::utility::transition_image(
+                gpu::utility::transition_image(
                     command_buffer,
                     new_image.vk_image,
                     VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
@@ -496,7 +496,7 @@ Image create_image_from_load(
 
         for ( size_t i = 0; i < total_pixels; i++ ) {
             for ( size_t channel = 0; channel < desired_channels; channel++ ) {
-                uint16_t value = vk::utility::float_to_half( pixels[i * 4 + channel] / 255.0f );
+                uint16_t value = gpu::utility::float_to_half( pixels[i * 4 + channel] / 255.0f );
                 half_data[i * desired_channels + channel] = value;
             }
         }
@@ -521,7 +521,7 @@ void initialize_image_layout( Image& image, VkImageLayout layout )
 {
     const engine::State& engine = engine::State::GetConst( );
     engine::immediate_submit( engine.immediate_submit, [&]( VkCommandBuffer command_buffer ) {
-        vk::utility::transition_image(
+        gpu::utility::transition_image(
             command_buffer,
             image.vk_image,
             VK_IMAGE_LAYOUT_UNDEFINED,

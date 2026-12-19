@@ -54,12 +54,12 @@ void end_task_label( [[maybe_unused]] VkCommandBuffer cmd_buf )
 void begin_frame( )
 {
     const engine::State& engine = engine::State::GetConst( );
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
 
     const FrameData& frame = engine.frames[engine.get_frame_index( )];
 
     // Using the maximum 64-bit unsigned integer value effectively disables the timeout
-    vk::check(
+    gpu::check(
         vkWaitForFences(
             vulkan.device,
             1,
@@ -71,7 +71,7 @@ void begin_frame( )
     );
 
     // Manually reset previous frame's render fence to an unsignaled state
-    vk::check(
+    gpu::check(
         vkResetFences( vulkan.device, 1, &frame.render_fence ),
         "Failed to reset frame render fence"
     );
@@ -84,19 +84,19 @@ void begin_frame( )
 void execute( TaskList& task_list, const gui::Gui& gui )
 {
     engine::State& engine = engine::State::GetMut( );
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
 
     size_t frame_number = engine.get_frame_index( );
     FrameData& frame = engine.frames[frame_number];
 
-    VkCommandBufferBeginInfo command_buffer_begin_info = vk::create::command_buffer_begin_info(
+    VkCommandBufferBeginInfo command_buffer_begin_info = gpu::create::command_buffer_begin_info(
         VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT
     );
 
     // Request swapchain index.
     uint32_t output_swapchain_index = 0;
 
-    vk::check(
+    gpu::check(
         vkAcquireNextImageKHR(
             vulkan.device,
             engine.swapchain,
@@ -138,7 +138,7 @@ void execute( TaskList& task_list, const gui::Gui& gui )
         };
         vkCmdPipelineBarrier2( frame.start_cmdbuf, &frame_dependency_info );
 
-        vk::utility::transition_image(
+        gpu::utility::transition_image(
             frame.start_cmdbuf,
             output_image,
             VK_IMAGE_LAYOUT_UNDEFINED,
@@ -153,16 +153,16 @@ void execute( TaskList& task_list, const gui::Gui& gui )
         vkEndCommandBuffer( frame.start_cmdbuf );
     }
 
-    vk::create::AllSubmitInfo start_submit_info_all = vk::create::all_submit_info( {
+    gpu::create::AllSubmitInfo start_submit_info_all = gpu::create::all_submit_info( {
         .command_buffer = frame.start_cmdbuf,
         .wait_semaphore = frame.acquire_start_smp,
         .wait_flag_bits = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
         .signal_semaphore = frame.start_render_smp,
         .signal_flag_bits = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
     } );
-    VkSubmitInfo2 start_submit_info = vk::create::submit_info_from_all( start_submit_info_all );
+    VkSubmitInfo2 start_submit_info = gpu::create::submit_info_from_all( start_submit_info_all );
 
-    vk::check(
+    gpu::check(
         vkQueueSubmit2( vulkan.graphics_queue, 1, &start_submit_info, VK_NULL_HANDLE ),
         "Graphics queue submit failed"
     );
@@ -336,23 +336,23 @@ void execute( TaskList& task_list, const gui::Gui& gui )
         vkEndCommandBuffer( frame.render_cmdbuf );
     }
 
-    vk::create::AllSubmitInfo render_submit_info_all = vk::create::all_submit_info( {
+    gpu::create::AllSubmitInfo render_submit_info_all = gpu::create::all_submit_info( {
         .command_buffer = frame.render_cmdbuf,
         .wait_semaphore = frame.start_render_smp,
         .wait_flag_bits = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
         .signal_semaphore = frame.render_end_smp,
         .signal_flag_bits = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
     } );
-    VkSubmitInfo2 render_submit_info = vk::create::submit_info_from_all( render_submit_info_all );
+    VkSubmitInfo2 render_submit_info = gpu::create::submit_info_from_all( render_submit_info_all );
 
-    vk::check(
+    gpu::check(
         vkQueueSubmit2( vulkan.graphics_queue, 1, &render_submit_info, VK_NULL_HANDLE ),
         "Graphics queue submit failed"
     );
 
     {
         vkBeginCommandBuffer( frame.end_cmdbuf, &command_buffer_begin_info );
-        vk::utility::transition_image(
+        gpu::utility::transition_image(
             frame.end_cmdbuf,
             output_image,
             VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
@@ -366,16 +366,16 @@ void execute( TaskList& task_list, const gui::Gui& gui )
         vkEndCommandBuffer( frame.end_cmdbuf );
     }
 
-    vk::create::AllSubmitInfo end_submit_info_all = vk::create::all_submit_info( {
+    gpu::create::AllSubmitInfo end_submit_info_all = gpu::create::all_submit_info( {
         .command_buffer = frame.end_cmdbuf,
         .wait_semaphore = frame.render_end_smp,
         .wait_flag_bits = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
         .signal_semaphore = swapchain_semaphores.end_present_smp,
         .signal_flag_bits = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
     } );
-    VkSubmitInfo2 end_submit_info = vk::create::submit_info_from_all( end_submit_info_all );
+    VkSubmitInfo2 end_submit_info = gpu::create::submit_info_from_all( end_submit_info_all );
 
-    vk::check(
+    gpu::check(
         vkQueueSubmit2( vulkan.graphics_queue, 1, &end_submit_info, frame.render_fence ),
         "Graphics queue submit failed"
     );
@@ -389,7 +389,7 @@ void execute( TaskList& task_list, const gui::Gui& gui )
         .pImageIndices = &output_swapchain_index,
     };
 
-    vk::check(
+    gpu::check(
         vkQueuePresentKHR( vulkan.graphics_queue, &present_info ),
         "Failed to present to screen"
     );

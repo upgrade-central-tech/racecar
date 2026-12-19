@@ -31,7 +31,7 @@ void update_descriptor_set_uniform(
     DescriptorSet& desc_set, const UniformBuffer<UBData>& uniform_buffer, int binding_idx
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
 
     for ( size_t i = 0; i < engine.frame_overlap; ++i ) {
@@ -55,12 +55,12 @@ void update_descriptor_set_uniform(
 }
 
 void update_descriptor_set_const_storage_buffer(
-    DescriptorSet& desc_set, vk::mem::AllocatedBuffer storage_buffer, int binding_idx
+    DescriptorSet& desc_set, gpu::mem::AllocatedBuffer storage_buffer, int binding_idx
 );
 
 void update_descriptor_set_storage_buffer_per_frame(
     DescriptorSet& desc_set,
-    const std::vector<vk::mem::AllocatedBuffer>& storage_buffers,
+    const std::vector<gpu::mem::AllocatedBuffer>& storage_buffers,
     int binding_idx
 );
 

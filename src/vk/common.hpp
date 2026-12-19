@@ -5,8 +5,9 @@
 #include "vma.hpp"
 
 #include <SDL3/SDL_video.h>
+#include "vulkan_hpp.hpp"
+
 #include <glm/glm.hpp>
-#include <volk.h>
 
 #if RACECAR_MACOS
 /// Terrible hack that's needed because of mismatched Vulkan headers. Honestly IDK what's happening,
@@ -20,7 +21,7 @@
 #include <source_location>
 #include <string_view>
 
-namespace racecar::vk {
+namespace racecar::gpu {
 
 inline constexpr void check(
     VkResult result,
@@ -110,4 +111,4 @@ struct Common {
 void initialize( SDL_Window* window );
 void free( );
 
-} // namespace racecar::vk
+} // namespace racecar::gpu

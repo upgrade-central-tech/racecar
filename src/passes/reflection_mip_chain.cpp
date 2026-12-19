@@ -40,12 +40,12 @@ VkImageSubresourceRange mip_range( uint32_t base_mip, uint32_t level_count )
 engine::ImageBarrier color_write_to_compute_read( engine::Image* image )
 {
     return engine::ImageBarrier {
-        .src_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        .src_access = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-        .src_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+        .src_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        .src_access = vk::AccessFlagBits2::eColorAttachmentWrite,
+        .src_layout = vk::ImageLayout::eColorAttachmentOptimal,
+        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader,
+        .dst_access = vk::AccessFlagBits2::eShaderRead,
+        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
         .image = image,
         .range = mip_range( 0, 1 ),
     };
@@ -54,12 +54,12 @@ engine::ImageBarrier color_write_to_compute_read( engine::Image* image )
 engine::ImageBarrier undefined_to_compute_write( engine::Image* image )
 {
     return engine::ImageBarrier {
-        .src_stage = VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
-        .src_access = VK_ACCESS_2_NONE,
-        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-        .dst_access = VK_ACCESS_2_SHADER_WRITE_BIT,
-        .dst_layout = VK_IMAGE_LAYOUT_GENERAL,
+        .src_stage = vk::PipelineStageFlagBits2::eTopOfPipe,
+        .src_access = vk::AccessFlagBits2::eNone,
+        .src_layout = vk::ImageLayout::eUndefined,
+        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader,
+        .dst_access = vk::AccessFlagBits2::eShaderWrite,
+        .dst_layout = vk::ImageLayout::eGeneral,
         .image = image,
         .range = mip_range( 1, ReflectionMipChain::DOWNSAMPLE_COUNT ),
     };
@@ -68,12 +68,12 @@ engine::ImageBarrier undefined_to_compute_write( engine::Image* image )
 engine::ImageBarrier compute_read_to_compute_write( engine::Image* image, uint32_t mip )
 {
     return engine::ImageBarrier {
-        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-        .src_access = VK_ACCESS_2_SHADER_READ_BIT,
-        .src_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-        .dst_access = VK_ACCESS_2_SHADER_READ_BIT | VK_ACCESS_2_SHADER_WRITE_BIT,
-        .dst_layout = VK_IMAGE_LAYOUT_GENERAL,
+        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+        .src_access = vk::AccessFlagBits2::eShaderRead,
+        .src_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
+        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader,
+        .dst_access = vk::AccessFlagBits2::eShaderRead | vk::AccessFlagBits2::eShaderWrite,
+        .dst_layout = vk::ImageLayout::eGeneral,
         .image = image,
         .range = mip_range( mip, 1 ),
     };
@@ -82,13 +82,13 @@ engine::ImageBarrier compute_read_to_compute_write( engine::Image* image, uint32
 engine::ImageBarrier compute_write_to_compute_read( engine::Image* image, uint32_t mip )
 {
     return engine::ImageBarrier {
-        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-        .src_access = VK_ACCESS_2_SHADER_WRITE_BIT,
-        .src_layout = VK_IMAGE_LAYOUT_GENERAL,
-        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT |
-            VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+        .src_access = vk::AccessFlagBits2::eShaderWrite,
+        .src_layout = vk::ImageLayout::eGeneral,
+        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader |
+            vk::PipelineStageFlagBits2::eFragmentShader,
+        .dst_access = vk::AccessFlagBits2::eShaderRead,
+        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
         .image = image,
         .range = mip_range( mip, 1 ),
     };
@@ -150,11 +150,11 @@ void create_reflection_mip_chain_resources(
 
     chain.downsample_pipeline = engine::create_compute_pipeline(
         { chain.downsample_desc_sets[0].layouts[0] },
-        vk::create::shader_module( REFLECTION_MIPS_SHADER_MODULE_PATH ),
+        gpu::create::shader_module( REFLECTION_MIPS_SHADER_MODULE_PATH ),
         "cs_reflection_mips"
     );
 
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
 
     chain.sampler_desc_set = engine::generate_descriptor_set(
         { VK_DESCRIPTOR_TYPE_SAMPLER },
@@ -212,7 +212,7 @@ void create_reflection_mip_chain_resources(
 
     chain.upsample_pipeline = engine::create_compute_pipeline(
         { chain.upsample_desc_sets[0].layouts[0], chain.sampler_desc_set.layouts[0] },
-        vk::create::shader_module( REFLECTION_UPSAMPLE_SHADER_MODULE_PATH ),
+        gpu::create::shader_module( REFLECTION_UPSAMPLE_SHADER_MODULE_PATH ),
         "cs_reflection_upsample"
     );
 }

@@ -20,7 +20,7 @@ TAAPass add_taa(
     UniformBuffer<ub_data::Camera>& camera_buffer
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     TAAPass pass;
     {
@@ -109,7 +109,7 @@ TAAPass add_taa(
         {
             .pipeline = engine::create_compute_pipeline(
                 { pass.uniform_desc_set->layouts[0] },
-                vk::create::shader_module( ANTI_ALIASING_SHADER_PATH ),
+                gpu::create::shader_module( ANTI_ALIASING_SHADER_PATH ),
                 "cs_main"
             ),
             .descriptor_sets = { pass.uniform_desc_set.get( ) },
@@ -130,22 +130,22 @@ TAAPass add_taa(
             .image_barriers =
                 {
                     ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_SHADER_WRITE_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_GENERAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .src_access = vk::AccessFlagBits2::eShaderWrite,
+                        .src_layout = vk::ImageLayout::eGeneral,
+                        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderRead,
+                        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
                         .image = &output,
                         .range = VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
                     ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_WRITE_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_GENERAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .src_access = vk::AccessFlagBits2::eShaderRead,
+                        .src_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
+                        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderWrite,
+                        .dst_layout = vk::ImageLayout::eGeneral,
                         .image = &history,
                         .range = VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
@@ -159,7 +159,7 @@ TAAPass add_taa(
         {
             .pipeline = engine::create_compute_pipeline(
                 { pass.history_desc_set->layouts[0] },
-                vk::create::shader_module( HISTORY_SHADER_PATH ),
+                gpu::create::shader_module( HISTORY_SHADER_PATH ),
                 "cs_write_history"
             ),
             .descriptor_sets = { pass.history_desc_set.get( ) },
@@ -180,22 +180,22 @@ TAAPass add_taa(
             .image_barriers =
                 {
                     ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_WRITE_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_GENERAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .src_access = vk::AccessFlagBits2::eShaderRead,
+                        .src_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
+                        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderWrite,
+                        .dst_layout = vk::ImageLayout::eGeneral,
                         .image = &output,
                         .range = VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
                     ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_SHADER_WRITE_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_GENERAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .src_access = vk::AccessFlagBits2::eShaderWrite,
+                        .src_layout = vk::ImageLayout::eGeneral,
+                        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderRead,
+                        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
                         .image = &history,
                         .range = VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },

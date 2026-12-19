@@ -7,11 +7,11 @@
 #include <functional>
 #include <stack>
 
-namespace racecar::vk::mem {
+namespace racecar::gpu::mem {
 
 struct AllocatedBuffer;
 
-} // namespace racecar::vk::mem
+} // namespace racecar::gpu::mem
 
 struct DestructorStack {
     std::stack<std::function<void( )>> destructors;
@@ -34,7 +34,7 @@ struct DestructorStack {
     );
 
     void
-    push_free_vmabuffer( const VmaAllocator allocator, racecar::vk::mem::AllocatedBuffer buffer );
+    push_free_vmabuffer( const VmaAllocator allocator, racecar::gpu::mem::AllocatedBuffer buffer );
 
     void
     push_free_vmaimage( const VmaAllocator allocator, VkImage image, VmaAllocation allocation );

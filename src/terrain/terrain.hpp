@@ -120,18 +120,18 @@ struct Terrain {
     engine::Image terrain_noise;
 
     VkVertexInputBindingDescription vertex_binding_description = {
-        .binding = vk::binding::VERTEX_BUFFER,
+        .binding = gpu::binding::VERTEX_BUFFER,
         .stride = sizeof( TerrainVertex ),
         .inputRate = VK_VERTEX_INPUT_RATE_VERTEX,
     };
 
     std::array<VkVertexInputAttributeDescription, 2> attribute_descriptions = { {
         { 0,
-          vk::binding::VERTEX_BUFFER,
+          gpu::binding::VERTEX_BUFFER,
           VK_FORMAT_R32G32B32_SFLOAT,
           offsetof( TerrainVertex, position ) },
         { 1,
-          vk::binding::VERTEX_BUFFER,
+          gpu::binding::VERTEX_BUFFER,
           VK_FORMAT_R32G32B32_SFLOAT,
           offsetof( TerrainVertex, normal ) },
     } };

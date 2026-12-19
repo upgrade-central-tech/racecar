@@ -46,7 +46,7 @@ void update_camera_uniform_buffer(
     glm::mat4 jittered_projection = camera_data.projection;
 
     if ( RuntimeSettings::Get<RacecarSettings::AA_MODE>( ) == AAMode::TAA ) {
-        glm::vec2 offset = vk::Jitter16[engine.rendered_frames % 16];
+        glm::vec2 offset = gpu::Jitter16[engine.rendered_frames % 16];
 
         jittered_projection[2][0] += 2.0f * offset.x /
             static_cast<float>( engine.swapchain.extent.width );

@@ -56,10 +56,10 @@ struct State {
     size_t get_frame_index( ) const;
 
 #if RACECAR_RAY_TRACING
-    std::vector<vk::rt::AccelerationStructure> blas;
+    std::vector<gpu::rt::AccelerationStructure> blas;
 
     // TLAS is a per-frame resource
-    std::vector<vk::rt::AccelerationStructure> tlas;
+    std::vector<gpu::rt::AccelerationStructure> tlas;
 #endif // RACECAR_RAY_TRACING
 
     double time = 0.f; ///< Expressed in seconds.

@@ -40,7 +40,7 @@ void execute_blit_task( const VkCommandBuffer& cmd_buf, BlitTask& blit_task, VkI
 
     // Nasty code used for the swapchain.
     if ( blit_task.out_color == nullptr ) {
-        vk::utility::transition_image(
+        gpu::utility::transition_image(
             cmd_buf,
             dst_image,
             VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
@@ -66,7 +66,7 @@ void execute_blit_task( const VkCommandBuffer& cmd_buf, BlitTask& blit_task, VkI
 
     // Nasty code used for the swapchain.
     if ( blit_task.out_color == nullptr ) {
-        vk::utility::transition_image(
+        gpu::utility::transition_image(
             cmd_buf,
             dst_image,
             VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,

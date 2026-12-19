@@ -57,7 +57,7 @@ namespace racecar {
 
 void run( bool use_fullscreen )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     // ================================================================================================================
     // GLOBAL RESOURCE INITIALIZATION
     // ================================================================================================================
@@ -201,14 +201,14 @@ void run( bool use_fullscreen )
     alloc_blases( prims, scene_mesh, &blas_offsets );
 
     // TLAS allocation
-    std::vector<vk::rt::Object> objects;
+    std::vector<gpu::rt::Object> objects;
     create_objects( transforms, objects );
     alloc_car_tlas( objects );
 
     // Create car acceleration structure descriptor set
     engine::DescriptorSet car_tlas_desc_set = create_accel_structure_desc_set( );
     std::vector<VkAccelerationStructureKHR> car_tlas_handles;
-    for ( const vk::rt::AccelerationStructure& tlas : engine.tlas ) {
+    for ( const gpu::rt::AccelerationStructure& tlas : engine.tlas ) {
         car_tlas_handles.push_back( tlas.handle );
     }
     engine::update_descriptor_set_acceleration_structure_per_frame(
@@ -234,7 +234,7 @@ void run( bool use_fullscreen )
     offset_data.update_all( );
 
     // Initialize RT vertex data buffer
-    vk::mem::AllocatedBuffer padded_vertex_data_buffer = create_padded_vertex_data_buffer(
+    gpu::mem::AllocatedBuffer padded_vertex_data_buffer = create_padded_vertex_data_buffer(
         scene_mesh
     );
 
@@ -711,7 +711,7 @@ void run( bool use_fullscreen )
     gui::free( );
     engine::free( );
     vulkan.destructor_stack.execute_cleanup( );
-    vk::free( );
+    gpu::free( );
     sdl::free( ctx.window );
 }
 

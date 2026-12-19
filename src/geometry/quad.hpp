@@ -22,13 +22,13 @@ struct Mesh {
     GPUMeshBuffers mesh_buffers;
 
     VkVertexInputBindingDescription vertex_binding_description = {
-        .binding = vk::binding::VERTEX_BUFFER,
+        .binding = gpu::binding::VERTEX_BUFFER,
         .stride = sizeof( Vertex ),
         .inputRate = VK_VERTEX_INPUT_RATE_VERTEX,
     };
 
     std::array<VkVertexInputAttributeDescription, 1> attribute_descriptions = { {
-        { 0, vk::binding::VERTEX_BUFFER, VK_FORMAT_R32G32_SFLOAT, 0 },
+        { 0, gpu::binding::VERTEX_BUFFER, VK_FORMAT_R32G32_SFLOAT, 0 },
     } };
 
     static Mesh* instance;

@@ -12,6 +12,7 @@
     "tinygltf",
     "vk-bootstrap",
     "volk",
+    "vulkan-headers",
     "vulkan-memory-allocator",
     "nlohmann-json"
   ]

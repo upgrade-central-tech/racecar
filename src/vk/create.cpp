@@ -7,7 +7,7 @@
 #include <fstream>
 #include <ios>
 
-namespace racecar::vk::create {
+namespace racecar::gpu::create {
 
 VkCommandPoolCreateInfo
 command_pool_info( uint32_t queue_family_index, VkCommandPoolCreateFlags flags )
@@ -179,7 +179,7 @@ VkPipelineShaderStageCreateInfo pipeline_shader_stage_info(
 
 VkShaderModule shader_module( std::filesystem::path shader_path )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     std::string absolute = std::filesystem::absolute( shader_path ).string( );
 
     if ( !std::filesystem::exists( shader_path ) ) {
@@ -212,7 +212,7 @@ VkShaderModule shader_module( std::filesystem::path shader_path )
 
     // We don't immediately add the shader module to the destructor stack because we destroy it at
     // the end of the pipeline creation instead
-    vk::check(
+    gpu::check(
         vkCreateShaderModule( vulkan.device, &create_info, nullptr, &shader_module ),
         "[Shader] Failed to create shader module"
     );
@@ -224,15 +224,15 @@ VkShaderModule shader_module( std::filesystem::path shader_path )
 AllSubmitInfo all_submit_info( CreateSubmitInfoDescriptor submit_info_descriptor )
 {
     // Prepare to submit our command to the graphics queue
-    VkSemaphoreSubmitInfo wait_info = vk::create::semaphore_submit_info(
+    VkSemaphoreSubmitInfo wait_info = gpu::create::semaphore_submit_info(
         submit_info_descriptor.wait_flag_bits,
         submit_info_descriptor.wait_semaphore
     );
-    VkSemaphoreSubmitInfo signal_info = vk::create::semaphore_submit_info(
+    VkSemaphoreSubmitInfo signal_info = gpu::create::semaphore_submit_info(
         submit_info_descriptor.signal_flag_bits,
         submit_info_descriptor.signal_semaphore
     );
-    VkCommandBufferSubmitInfo command_info = vk::create::command_buffer_submit_info(
+    VkCommandBufferSubmitInfo command_info = gpu::create::command_buffer_submit_info(
         submit_info_descriptor.command_buffer
     );
 
@@ -241,11 +241,11 @@ AllSubmitInfo all_submit_info( CreateSubmitInfoDescriptor submit_info_descriptor
 
 VkSubmitInfo2 submit_info_from_all( AllSubmitInfo& all_submit_info )
 {
-    return vk::create::submit_info(
+    return gpu::create::submit_info(
         &all_submit_info.command_info,
         &all_submit_info.signal_info,
         &all_submit_info.wait_info
     );
 }
 
-} // namespace racecar::vk::create
+} // namespace racecar::gpu::create

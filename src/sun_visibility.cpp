@@ -89,7 +89,7 @@ void initialize_sun_visibility(
 
     engine::update_descriptor_set_sampler(
         sun_visibility.visibility_read_desc_set,
-        vk::Common::GetConst( ).global_samplers.linear_sampler,
+        gpu::Common::GetConst( ).global_samplers.linear_sampler,
         2
     );
 
@@ -107,7 +107,7 @@ void initialize_sun_visibility(
             sun_visibility.visibility_write_desc_set.layouts[0],
             gamestate_desc_set.layouts[0],
         },
-        vk::create::shader_module( SUN_VISIBILITY_SHADER_PATH ),
+        gpu::create::shader_module( SUN_VISIBILITY_SHADER_PATH ),
         "cs_sun_visibility"
     );
 }
@@ -123,12 +123,12 @@ void compute_sun_visibility( SunVisibilityComputePass& sun_visibility, engine::T
             .image_barriers =
                 {
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_NONE,
-                        .src_access = VK_ACCESS_2_NONE,
-                        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_GENERAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eNone,
+                        .src_access = vk::AccessFlagBits2::eNone,
+                        .src_layout = vk::ImageLayout::eUndefined,
+                        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderStorageWrite,
+                        .dst_layout = vk::ImageLayout::eGeneral,
                         .image = &sun_visibility.sun_visibility_shadow_map,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
@@ -162,13 +162,13 @@ void compute_sun_visibility( SunVisibilityComputePass& sun_visibility, engine::T
             .image_barriers =
                 {
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_GENERAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT |
-                            VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .src_access = vk::AccessFlagBits2::eShaderStorageWrite,
+                        .src_layout = vk::ImageLayout::eGeneral,
+                        .dst_stage = vk::PipelineStageFlagBits2::eFragmentShader |
+                            vk::PipelineStageFlagBits2::eComputeShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderSampledRead,
+                        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
                         .image = &sun_visibility.sun_visibility_shadow_map,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },

@@ -73,7 +73,7 @@ engine::Image generate_glint_noise( )
             0
         );
 
-        VkShaderModule glint_noise_init_module = vk::create::shader_module(
+        VkShaderModule glint_noise_init_module = gpu::create::shader_module(
             "../shaders/glint/glint_noise_init.spv"
         );
 
@@ -89,7 +89,7 @@ engine::Image generate_glint_noise( )
 
         engine::immediate_submit( engine.immediate_submit, [&]( VkCommandBuffer command_buffer ) {
             // RW cubemap transition first
-            vk::utility::transition_image(
+            gpu::utility::transition_image(
                 command_buffer,
                 glint_noise_texture.vk_image,
                 VK_IMAGE_LAYOUT_UNDEFINED,
@@ -125,7 +125,7 @@ engine::Image generate_glint_noise( )
 
             vkCmdDispatch( command_buffer, x_groups, y_groups, 1 );
 
-            vk::utility::transition_image(
+            gpu::utility::transition_image(
                 command_buffer,
                 glint_noise_texture.vk_image,
                 VK_IMAGE_LAYOUT_GENERAL,

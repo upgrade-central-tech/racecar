@@ -11,7 +11,7 @@
 namespace racecar {
 
 struct IUniformBuffer {
-    virtual vk::mem::AllocatedBuffer buffer( size_t ) const = 0;
+    virtual gpu::mem::AllocatedBuffer buffer( size_t ) const = 0;
     virtual void update( size_t frame_idx ) = 0;
     virtual void update_all( ) = 0;
 
@@ -21,14 +21,14 @@ struct IUniformBuffer {
 template <typename T> struct UniformBuffer : IUniformBuffer {
     UniformBuffer( ) = default;
 
-    UniformBuffer( T data, std::vector<vk::mem::AllocatedBuffer> buffer )
+    UniformBuffer( T data, std::vector<gpu::mem::AllocatedBuffer> buffer )
         : data_( data )
         , buffer_( buffer )
         , dirty_( buffer.size( ), false )
     {
     }
 
-    vk::mem::AllocatedBuffer buffer( size_t frame_idx ) const override
+    gpu::mem::AllocatedBuffer buffer( size_t frame_idx ) const override
     {
         return buffer_[frame_idx];
     }
@@ -36,7 +36,7 @@ template <typename T> struct UniformBuffer : IUniformBuffer {
     // Update current frame's buffer (Runtime)
     void update( size_t frame_idx ) override
     {
-        const vk::Common& vulkan = vk::Common::GetConst( );
+        const gpu::Common& vulkan = gpu::Common::GetConst( );
 
         if ( frame_idx >= dirty_.size( ) || !dirty_[frame_idx] ) {
             return;
@@ -67,17 +67,17 @@ template <typename T> struct UniformBuffer : IUniformBuffer {
 private:
     T data_ = { };
     std::vector<VkDescriptorSetLayout> layout_;
-    std::vector<vk::mem::AllocatedBuffer> buffer_;
+    std::vector<gpu::mem::AllocatedBuffer> buffer_;
     std::vector<bool> dirty_;
 };
 
 template <typename T> UniformBuffer<T> create_uniform_buffer( T input, size_t frame_overlap )
 {
-    std::vector<vk::mem::AllocatedBuffer> buffers( frame_overlap );
+    std::vector<gpu::mem::AllocatedBuffer> buffers( frame_overlap );
 
     for ( size_t i = 0; i < frame_overlap; ++i ) {
         try {
-            buffers[i] = vk::mem::create_buffer(
+            buffers[i] = gpu::mem::create_buffer(
                 sizeof( T ),
                 VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
                 VMA_MEMORY_USAGE_CPU_TO_GPU

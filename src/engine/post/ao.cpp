@@ -91,7 +91,7 @@ void add_ao( AoPass& ao_pass, TaskList& task_list )
             ao_pass.uniform_desc_set.layouts[0],
             ao_pass.texture_desc_set.layouts[0],
         },
-        vk::create::shader_module( AO_SHADER_MODULE_PATH ),
+        gpu::create::shader_module( AO_SHADER_MODULE_PATH ),
         "cs_ao"
     );
 
@@ -106,12 +106,12 @@ void add_ao( AoPass& ao_pass, TaskList& task_list )
             .image_barriers =
                 {
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_NONE,
-                        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_WRITE_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_GENERAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .src_access = vk::AccessFlagBits2::eNone,
+                        .src_layout = vk::ImageLayout::eUndefined,
+                        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderWrite,
+                        .dst_layout = vk::ImageLayout::eGeneral,
                         .image = &ao_pass.ao_output,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
@@ -139,13 +139,13 @@ void add_ao( AoPass& ao_pass, TaskList& task_list )
             .image_barriers =
                 {
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_SHADER_WRITE_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_GENERAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT |
-                            VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .src_access = vk::AccessFlagBits2::eShaderWrite,
+                        .src_layout = vk::ImageLayout::eGeneral,
+                        .dst_stage = vk::PipelineStageFlagBits2::eComputeShader |
+                            vk::PipelineStageFlagBits2::eFragmentShader,
+                        .dst_access = vk::AccessFlagBits2::eShaderRead,
+                        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
                         .image = &ao_pass.ao_output,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },

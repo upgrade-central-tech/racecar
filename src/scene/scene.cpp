@@ -24,7 +24,7 @@ static inline glm::vec3 double_array_to_vec3( const std::vector<double>& arr )
 }
 
 // These are all the image formats currently supported. If more formats are required, also add to
-// vk::utility::bytes_from_format
+// gpu::utility::bytes_from_format
 VkFormat get_vk_format( int bits_per_channel, int num_channels, ColorSpace color_space )
 {
     if ( bits_per_channel == 32 ) {

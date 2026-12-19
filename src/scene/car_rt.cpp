@@ -17,7 +17,7 @@ void alloc_blases(
     ub_data::BLASOffsets* ret_blas_offsets
 )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     engine::State& engine = engine::State::GetMut( );
     if ( prims.size( ) > ub_data::MAX_RT_PRIMITIVES ) {
         throw Exception(
@@ -35,8 +35,8 @@ void alloc_blases(
             uint32_t idx = scene_mesh.indices[offset_x];
             max_idx = glm::max( max_idx, idx );
         }
-        vk::rt::AccelerationStructure as;
-        vk::rt::alloc_blas(
+        gpu::rt::AccelerationStructure as;
+        gpu::rt::alloc_blas(
             vulkan.device,
             vulkan.allocator,
             as,
@@ -68,12 +68,12 @@ void alloc_blases(
     *ret_blas_offsets = blas_offsets;
 }
 
-void create_objects( std::vector<glm::mat4>& transforms, std::vector<vk::rt::Object>& objects )
+void create_objects( std::vector<glm::mat4>& transforms, std::vector<gpu::rt::Object>& objects )
 {
     engine::State& engine = engine::State::GetMut( );
     for ( size_t i = 0; i < engine.blas.size( ); i++ ) {
         auto& blas = engine.blas[i];
-        objects.push_back( vk::rt::Object { .blas = &blas, .transform = transforms[i] } );
+        objects.push_back( gpu::rt::Object { .blas = &blas, .transform = transforms[i] } );
     }
 }
 
@@ -85,15 +85,15 @@ engine::DescriptorSet create_accel_structure_desc_set( )
     );
 }
 
-void alloc_car_tlas( const std::vector<vk::rt::Object>& objects )
+void alloc_car_tlas( const std::vector<gpu::rt::Object>& objects )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     engine::State& engine = engine::State::GetMut( );
 
-    engine.tlas = std::vector<vk::rt::AccelerationStructure>( engine.frame_overlap );
+    engine.tlas = std::vector<gpu::rt::AccelerationStructure>( engine.frame_overlap );
 
-    for ( vk::rt::AccelerationStructure& tlas : engine.tlas ) {
-        vk::rt::alloc_tlas(
+    for ( gpu::rt::AccelerationStructure& tlas : engine.tlas ) {
+        gpu::rt::alloc_tlas(
             vulkan.device,
             vulkan.allocator,
             tlas,
@@ -107,27 +107,27 @@ void alloc_car_tlas( const std::vector<vk::rt::Object>& objects )
 void build_car_blases( VkCommandBuffer& precompute_cmdbuf )
 {
     engine::State& engine = engine::State::GetMut( );
-    for ( vk::rt::AccelerationStructure& blas : engine.blas ) {
-        vk::rt::build_blas( precompute_cmdbuf, blas );
+    for ( gpu::rt::AccelerationStructure& blas : engine.blas ) {
+        gpu::rt::build_blas( precompute_cmdbuf, blas );
     }
 }
 
 void build_car_tlas( VkCommandBuffer& precompute_cmdbuf )
 {
     engine::State& engine = engine::State::GetMut( );
-    for ( vk::rt::AccelerationStructure& tlas : engine.tlas ) {
-        vk::rt::build_tlas( precompute_cmdbuf, tlas );
+    for ( gpu::rt::AccelerationStructure& tlas : engine.tlas ) {
+        gpu::rt::build_tlas( precompute_cmdbuf, tlas );
     }
 }
 
 void update_car_tlas(
     VkCommandBuffer cmd_buf,
-    std::vector<vk::rt::Object>& objects,
+    std::vector<gpu::rt::Object>& objects,
     const std::vector<const scene::Primitive*>& prims,
     const std::vector<UniformBuffer<ub_data::ModelMat>>& model_mat_uniform_buffers
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     engine::State& engine = engine::State::GetMut( );
 
     for ( size_t i = 0; i < objects.size( ); ++i ) {
@@ -136,13 +136,13 @@ void update_car_tlas(
                                    .model_mat;
     }
 
-    vk::rt::AccelerationStructure& tlas = engine.tlas[engine.get_frame_index( )];
+    gpu::rt::AccelerationStructure& tlas = engine.tlas[engine.get_frame_index( )];
 
-    vk::rt::update_tlas_instances( vulkan.allocator, tlas, objects );
-    vk::rt::build_tlas( cmd_buf, tlas );
+    gpu::rt::update_tlas_instances( vulkan.allocator, tlas, objects );
+    gpu::rt::build_tlas( cmd_buf, tlas );
 }
 
-vk::mem::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mesh& scene_mesh )
+gpu::mem::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mesh& scene_mesh )
 {
     const engine::State& engine = engine::State::GetConst( );
     std::vector<ub_data::PaddedVertex> padded_vertex_data { };
@@ -152,13 +152,13 @@ vk::mem::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mesh
         );
     }
 
-    vk::mem::AllocatedBuffer padded_vertex_data_buffer = vk::mem::create_buffer(
+    gpu::mem::AllocatedBuffer padded_vertex_data_buffer = gpu::mem::create_buffer(
         padded_vertex_data.size( ) * sizeof( ub_data::PaddedVertex ),
         VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
         VMA_MEMORY_USAGE_CPU_TO_GPU
     );
 
-    vk::mem::AllocatedBuffer staging = vk::mem::create_buffer(
+    gpu::mem::AllocatedBuffer staging = gpu::mem::create_buffer(
         padded_vertex_data.size( ) * sizeof( ub_data::PaddedVertex ),
         VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
         VMA_MEMORY_USAGE_CPU_ONLY
@@ -192,7 +192,7 @@ vk::mem::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mesh
 
 engine::DescriptorSet create_car_desc_set(
     geometry::scene::Mesh& scene_mesh,
-    vk::mem::AllocatedBuffer& padded_vertex_data_buffer,
+    gpu::mem::AllocatedBuffer& padded_vertex_data_buffer,
     UniformBuffer<ub_data::BLASOffsets>& offset_data,
     engine::Image& lut_brdf,
     atmosphere::AtmosphereBaker& atms_baker,

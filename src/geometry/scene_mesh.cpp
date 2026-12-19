@@ -7,7 +7,7 @@ namespace racecar::geometry::scene {
 
 GPUMeshBuffers upload_mesh( std::span<uint32_t> indices, std::span<Vertex> vertices )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     const engine::State& engine = engine::State::GetConst( );
     const size_t vertex_buffer_size = vertices.size( ) * sizeof( Vertex );
     const size_t index_buffer_size = indices.size( ) * sizeof( uint32_t );
@@ -16,7 +16,7 @@ GPUMeshBuffers upload_mesh( std::span<uint32_t> indices, std::span<Vertex> verti
 
     try {
         new_mesh_buffers = {
-            .index_buffer = vk::mem::create_buffer(
+            .index_buffer = gpu::mem::create_buffer(
                 index_buffer_size,
                 VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
                     VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT
@@ -26,7 +26,7 @@ GPUMeshBuffers upload_mesh( std::span<uint32_t> indices, std::span<Vertex> verti
                 ,
                 VMA_MEMORY_USAGE_GPU_ONLY
             ),
-            .vertex_buffer = vk::mem::create_buffer(
+            .vertex_buffer = gpu::mem::create_buffer(
                 vertex_buffer_size,
                 VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
                     VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT
@@ -55,7 +55,7 @@ GPUMeshBuffers upload_mesh( std::span<uint32_t> indices, std::span<Vertex> verti
     }
 
     // Need to upload this to the buffer, analogous to DX12 default + upload heap
-    vk::mem::AllocatedBuffer staging = vk::mem::create_buffer(
+    gpu::mem::AllocatedBuffer staging = gpu::mem::create_buffer(
         vertex_buffer_size + index_buffer_size,
         VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
         VMA_MEMORY_USAGE_CPU_ONLY

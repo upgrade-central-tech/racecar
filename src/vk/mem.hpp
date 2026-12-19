@@ -3,7 +3,7 @@
 #include "common.hpp"
 #include "vma.hpp"
 
-namespace racecar::vk::mem {
+namespace racecar::gpu::mem {
 
 struct AllocatedBuffer {
     VkBuffer handle = nullptr;
@@ -20,4 +20,4 @@ struct UniformBuffer {
 AllocatedBuffer
 create_buffer( size_t alloc_size, VkBufferUsageFlags usage_flags, VmaMemoryUsage memory_usage );
 
-} // namespace racecar::vk::mem
+} // namespace racecar::gpu::mem

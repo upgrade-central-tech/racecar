@@ -69,7 +69,7 @@ VkDescriptorSetLayout build(
     VkDescriptorSetLayoutCreateFlags ds_layout_flags
 )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     for ( auto& binding : ds_layout_builder.bindings ) {
         binding.stageFlags |= shader_stage_flags;
     }
@@ -82,7 +82,7 @@ VkDescriptorSetLayout build(
     };
 
     VkDescriptorSetLayout ds_layout = VK_NULL_HANDLE;
-    vk::check(
+    gpu::check(
         vkCreateDescriptorSetLayout( vulkan.device, &ds_layout_create_info, nullptr, &ds_layout ),
         "Failed to create descriptor set layout"
     );
@@ -101,7 +101,7 @@ void init_pool(
     std::span<DescriptorAllocator::PoolSizeRatio> pool_ratios
 )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     std::vector<VkDescriptorPoolSize> pool_sizes;
     for ( DescriptorAllocator::PoolSizeRatio ratio : pool_ratios ) {
         pool_sizes.push_back(
@@ -120,7 +120,7 @@ void init_pool(
         .pPoolSizes = pool_sizes.data( ),
     };
 
-    vk::check(
+    gpu::check(
         vkCreateDescriptorPool( vulkan.device, &pool_info, nullptr, &ds_allocator.pool ),
         "Failed to create descriptor pool"
     );
@@ -129,13 +129,13 @@ void init_pool(
 
 void clear_descriptors( DescriptorAllocator& ds_allocator )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     vkResetDescriptorPool( vulkan.device, ds_allocator.pool, 0 );
 }
 
 VkDescriptorSet allocate( const DescriptorAllocator& ds_allocator, VkDescriptorSetLayout layout )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     VkDescriptorSetAllocateInfo allocate_info = {
         .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
         .descriptorPool = ds_allocator.pool,
@@ -144,7 +144,7 @@ VkDescriptorSet allocate( const DescriptorAllocator& ds_allocator, VkDescriptorS
     };
 
     VkDescriptorSet descriptor_set = VK_NULL_HANDLE;
-    vk::check(
+    gpu::check(
         vkAllocateDescriptorSets( vulkan.device, &allocate_info, &descriptor_set ),
         "Failed to allocate descriptor set"
     );

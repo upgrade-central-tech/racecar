@@ -67,7 +67,7 @@ void create_transparency_pass_resources(
         VK_SAMPLE_COUNT_1_BIT,
         true,
         true,
-        vk::create::shader_module( TRANSPARENCY_SHADER_MODULE_PATH ),
+        gpu::create::shader_module( TRANSPARENCY_SHADER_MODULE_PATH ),
         engine::ShaderEntryPointStrings::defaults( ),
         false,
         false
@@ -205,25 +205,25 @@ void create_transparency_pipeline_barrier(
             .image_barriers =
                 {
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_TRANSFER_BIT,
-                        .src_access = VK_ACCESS_2_TRANSFER_WRITE_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-                        .dst_access = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT |
-                            VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eTransfer,
+                        .src_access = vk::AccessFlagBits2::eTransferWrite,
+                        .src_layout = vk::ImageLayout::eTransferDstOptimal,
+                        .dst_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                        .dst_access = vk::AccessFlagBits2::eColorAttachmentWrite |
+                            vk::AccessFlagBits2::eColorAttachmentRead,
+                        .dst_layout = vk::ImageLayout::eColorAttachmentOptimal,
                         .image = &target_color,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
                     },
                     engine::ImageBarrier {
-                        .src_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT |
-                            VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_SHADER_READ_BIT,
-                        .src_layout = VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL,
-                        .dst_stage = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT,
-                        .dst_access = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT |
-                            VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT,
-                        .dst_layout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
+                        .src_stage = vk::PipelineStageFlagBits2::eFragmentShader |
+                            vk::PipelineStageFlagBits2::eComputeShader,
+                        .src_access = vk::AccessFlagBits2::eShaderRead,
+                        .src_layout = vk::ImageLayout::eDepthReadOnlyOptimal,
+                        .dst_stage = vk::PipelineStageFlagBits2::eEarlyFragmentTests,
+                        .dst_access = vk::AccessFlagBits2::eDepthStencilAttachmentWrite |
+                            vk::AccessFlagBits2::eDepthStencilAttachmentRead,
+                        .dst_layout = vk::ImageLayout::eDepthAttachmentOptimal,
                         .image = &gbuffer_depth,
                         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_DEPTH,
                     },

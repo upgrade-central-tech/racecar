@@ -13,7 +13,9 @@
 #include <string>
 #include <vector>
 
-namespace racecar::vk {
+VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
+
+namespace racecar::gpu {
 
 namespace {
 
@@ -67,6 +69,7 @@ vkb::Instance create_instance( )
     }
 
     volkInitializeCustom( handler );
+    VULKAN_HPP_DEFAULT_DISPATCHER.init( handler );
 
     vkb::InstanceBuilder instance_builder;
     instance_builder.set_app_name( "RACECAR" )
@@ -259,7 +262,7 @@ void check_ray_tracing_support( VkInstance instance )
 /// device with one queue enabled from each available queue family.
 vkb::Device pick_and_create_device( )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     vkb::PhysicalDeviceSelector phys_selector( vulkan.instance, vulkan.surface );
 
 #if RACECAR_RAY_TRACING
@@ -401,7 +404,7 @@ vkb::Device pick_and_create_device( )
 
 void initialize_vmaallocator( )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     VmaAllocatorCreateInfo allocator_info = {
         .flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT,
         .physicalDevice = vulkan.device.physical_device,
@@ -440,12 +443,14 @@ void initialize( SDL_Window* window )
     try {
         vulkan.instance = create_instance( );
         volkLoadInstance( vulkan.instance );
+        VULKAN_HPP_DEFAULT_DISPATCHER.init( vk::Instance( vulkan.instance ) );
 
         if ( !SDL_Vulkan_CreateSurface( window, vulkan.instance, nullptr, &vulkan.surface ) ) {
             throw Exception( "[SDL] Could not create Vulkan surface: {}", SDL_GetError( ) );
         }
 
         vulkan.device = pick_and_create_device( );
+        VULKAN_HPP_DEFAULT_DISPATCHER.init( vk::Device( vulkan.device ) );
         initialize_vmaallocator( );
 
         {
@@ -480,11 +485,11 @@ void initialize( SDL_Window* window )
 
         // Used by a lot of stuff
         {
-            VkSamplerCreateInfo linear_sampler_info = vk::create::sampler_info(
+            VkSamplerCreateInfo linear_sampler_info = gpu::create::sampler_info(
                 VK_FILTER_LINEAR,
                 VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE
             );
-            vk::check(
+            gpu::check(
                 vkCreateSampler(
                     vulkan.device,
                     &linear_sampler_info,
@@ -496,11 +501,11 @@ void initialize( SDL_Window* window )
             vulkan.destructor_stack
                 .push( vulkan.device, vulkan.global_samplers.linear_sampler, vkDestroySampler );
 
-            VkSamplerCreateInfo nearest_sampler_info = vk::create::sampler_info(
+            VkSamplerCreateInfo nearest_sampler_info = gpu::create::sampler_info(
                 VK_FILTER_NEAREST,
                 VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE
             );
-            vk::check(
+            gpu::check(
                 vkCreateSampler(
                     vulkan.device,
                     &nearest_sampler_info,
@@ -512,11 +517,11 @@ void initialize( SDL_Window* window )
             vulkan.destructor_stack
                 .push( vulkan.device, vulkan.global_samplers.nearest_sampler, vkDestroySampler );
 
-            VkSamplerCreateInfo linear_repeat_sampler_info = vk::create::sampler_info(
+            VkSamplerCreateInfo linear_repeat_sampler_info = gpu::create::sampler_info(
                 VK_FILTER_LINEAR,
                 VK_SAMPLER_ADDRESS_MODE_REPEAT
             );
-            vk::check(
+            gpu::check(
                 vkCreateSampler(
                     vulkan.device,
                     &linear_repeat_sampler_info,
@@ -552,4 +557,4 @@ void free( )
     vkb::destroy_instance( vulkan.instance );
 }
 
-} // namespace racecar::vk
+} // namespace racecar::gpu

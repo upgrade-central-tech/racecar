@@ -48,7 +48,7 @@ void create_scene_gfx_pipeline(
             VK_SAMPLE_COUNT_1_BIT,
             false,
             true,
-            vk::create::shader_module( SHADER_MODULE_PATH ),
+            gpu::create::shader_module( SHADER_MODULE_PATH ),
             engine::ShaderEntryPointStrings::defaults( ),
             false,
             false

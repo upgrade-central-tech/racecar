@@ -10,40 +10,40 @@ void immediate_submit(
     std::function<void( VkCommandBuffer command_buffer )>&& function
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
-    vk::check(
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
+    gpu::check(
         vkResetFences( vulkan.device, 1, &immediate_submit.fence ),
         "Failed to reset immediate fence"
     );
-    vk::check(
+    gpu::check(
         vkResetCommandBuffer( immediate_submit.cmd_buf, 0 ),
         "Failed to reset immediate command buffer"
     );
 
-    VkCommandBufferBeginInfo command_buffer_begin_info = vk::create::command_buffer_begin_info(
+    VkCommandBufferBeginInfo command_buffer_begin_info = gpu::create::command_buffer_begin_info(
         VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT
     );
     VkCommandBuffer command_buffer = immediate_submit.cmd_buf;
 
-    vk::check(
+    gpu::check(
         vkBeginCommandBuffer( command_buffer, &command_buffer_begin_info ),
         "Failed to begin command buffer"
     );
 
     function( command_buffer );
 
-    vk::check( vkEndCommandBuffer( command_buffer ), "Failed to end command buffer" );
+    gpu::check( vkEndCommandBuffer( command_buffer ), "Failed to end command buffer" );
 
-    VkCommandBufferSubmitInfo command_buffer_submit_info = vk::create::command_buffer_submit_info(
+    VkCommandBufferSubmitInfo command_buffer_submit_info = gpu::create::command_buffer_submit_info(
         command_buffer
     );
-    VkSubmitInfo2 submit = vk::create::submit_info( &command_buffer_submit_info, nullptr, nullptr );
+    VkSubmitInfo2 submit = gpu::create::submit_info( &command_buffer_submit_info, nullptr, nullptr );
 
-    vk::check(
+    gpu::check(
         vkQueueSubmit2( vulkan.graphics_queue, 1, &submit, immediate_submit.fence ),
         "Failed to submit immediate command to the queue"
     );
-    vk::check(
+    gpu::check(
         vkWaitForFences(
             vulkan.device,
             1,
@@ -57,12 +57,12 @@ void immediate_submit(
 
 void create_immediate_commands( ImmediateSubmit& immediate_submit )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
-    VkCommandPoolCreateInfo command_pool_info = vk::create::command_pool_info(
+    gpu::Common& vulkan = gpu::Common::GetMut( );
+    VkCommandPoolCreateInfo command_pool_info = gpu::create::command_pool_info(
         vulkan.graphics_queue_family,
         VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT
     );
-    vk::check(
+    gpu::check(
         vkCreateCommandPool(
             vulkan.device,
             &command_pool_info,
@@ -76,11 +76,11 @@ void create_immediate_commands( ImmediateSubmit& immediate_submit )
     log::info( "[engine] Created immediate command pool" );
 
     VkCommandBufferAllocateInfo
-        command_buffer_allocate_info = vk::create::command_buffer_allocate_info(
+        command_buffer_allocate_info = gpu::create::command_buffer_allocate_info(
             immediate_submit.cmd_pool,
             1
         );
-    vk::check(
+    gpu::check(
         vkAllocateCommandBuffers(
             vulkan.device,
             &command_buffer_allocate_info,
@@ -99,10 +99,10 @@ void create_immediate_commands( ImmediateSubmit& immediate_submit )
 
 void create_immediate_sync_structures( ImmediateSubmit& immediate_submit )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
-    VkFenceCreateInfo fence_info = vk::create::fence_info( VK_FENCE_CREATE_SIGNALED_BIT );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
+    VkFenceCreateInfo fence_info = gpu::create::fence_info( VK_FENCE_CREATE_SIGNALED_BIT );
 
-    vk::check(
+    gpu::check(
         vkCreateFence( vulkan.device, &fence_info, nullptr, &immediate_submit.fence ),
         "Failed to create immediate fence"
     );

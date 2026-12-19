@@ -22,11 +22,11 @@ void alloc_blases(
     ub_data::BLASOffsets* ret_blas_offsets
 );
 
-void create_objects( std::vector<glm::mat4>& transforms, std::vector<vk::rt::Object>& objects );
+void create_objects( std::vector<glm::mat4>& transforms, std::vector<gpu::rt::Object>& objects );
 
 engine::DescriptorSet create_accel_structure_desc_set( );
 
-void alloc_car_tlas( const std::vector<vk::rt::Object>& objects );
+void alloc_car_tlas( const std::vector<gpu::rt::Object>& objects );
 
 void build_car_blases( VkCommandBuffer& precompute_cmdbuf );
 
@@ -34,16 +34,16 @@ void build_car_tlas( VkCommandBuffer& precompute_cmdbuf );
 
 void update_car_tlas(
     VkCommandBuffer cmd_buf,
-    std::vector<vk::rt::Object>& objects,
+    std::vector<gpu::rt::Object>& objects,
     const std::vector<const scene::Primitive*>& prims,
     const std::vector<UniformBuffer<ub_data::ModelMat>>& model_mat_uniform_buffers
 );
 
-vk::mem::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mesh& scene_mesh );
+gpu::mem::AllocatedBuffer create_padded_vertex_data_buffer( geometry::scene::Mesh& scene_mesh );
 
 engine::DescriptorSet create_car_desc_set(
     geometry::scene::Mesh& scene_mesh,
-    vk::mem::AllocatedBuffer& padded_vertex_data_buffer,
+    gpu::mem::AllocatedBuffer& padded_vertex_data_buffer,
     UniformBuffer<ub_data::BLASOffsets>& offset_data,
     engine::Image& lut_brdf,
     atmosphere::AtmosphereBaker& atms_baker,

@@ -26,16 +26,16 @@ struct Mesh {
     GPUMeshBuffers mesh_buffers;
 
     VkVertexInputBindingDescription vertex_binding_description = {
-        .binding = vk::binding::VERTEX_BUFFER,
+        .binding = gpu::binding::VERTEX_BUFFER,
         .stride = sizeof( Vertex ),
         .inputRate = VK_VERTEX_INPUT_RATE_VERTEX,
     };
 
     std::array<VkVertexInputAttributeDescription, 4> attribute_descriptions = { {
-        { 0, vk::binding::VERTEX_BUFFER, VK_FORMAT_R32G32B32_SFLOAT, offsetof( Vertex, position ) },
-        { 1, vk::binding::VERTEX_BUFFER, VK_FORMAT_R32G32B32_SFLOAT, offsetof( Vertex, normal ) },
-        { 2, vk::binding::VERTEX_BUFFER, VK_FORMAT_R32G32B32_SFLOAT, offsetof( Vertex, tangent ) },
-        { 3, vk::binding::VERTEX_BUFFER, VK_FORMAT_R32G32_SFLOAT, offsetof( Vertex, uv ) },
+        { 0, gpu::binding::VERTEX_BUFFER, VK_FORMAT_R32G32B32_SFLOAT, offsetof( Vertex, position ) },
+        { 1, gpu::binding::VERTEX_BUFFER, VK_FORMAT_R32G32B32_SFLOAT, offsetof( Vertex, normal ) },
+        { 2, gpu::binding::VERTEX_BUFFER, VK_FORMAT_R32G32B32_SFLOAT, offsetof( Vertex, tangent ) },
+        { 3, gpu::binding::VERTEX_BUFFER, VK_FORMAT_R32G32_SFLOAT, offsetof( Vertex, uv ) },
     } };
 };
 

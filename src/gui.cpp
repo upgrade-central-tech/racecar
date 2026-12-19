@@ -31,7 +31,7 @@ constexpr std::array EASING_OPTIONS = std::to_array<std::string_view>( {
 
 Gui initialize( Context& ctx )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     engine::State& engine = engine::State::GetMut( );
     Gui gui;
 
@@ -49,7 +49,7 @@ Gui initialize( Context& ctx )
             .pPoolSizes = &pool_size,
         };
 
-        vk::check(
+        gpu::check(
             vkCreateDescriptorPool(
                 vulkan.device,
                 &descriptor_pool_info,

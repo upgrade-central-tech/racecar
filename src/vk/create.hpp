@@ -7,7 +7,7 @@
 #include <filesystem>
 #include <string_view>
 
-namespace racecar::vk::create {
+namespace racecar::gpu::create {
 
 VkCommandPoolCreateInfo
 command_pool_info( uint32_t queue_family_index, VkCommandPoolCreateFlags flags );
@@ -73,4 +73,4 @@ struct AllSubmitInfo {
 AllSubmitInfo all_submit_info( CreateSubmitInfoDescriptor submit_info_descriptor );
 VkSubmitInfo2 submit_info_from_all( AllSubmitInfo& all_submit_info );
 
-} // namespace racecar::vk::create
+} // namespace racecar::gpu::create

@@ -59,7 +59,7 @@ std::vector<float> read_data( std::string_view path )
 
 Atmosphere initialize( )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     const engine::State& engine = engine::State::GetConst( );
     Atmosphere atms;
 
@@ -154,7 +154,7 @@ Atmosphere initialize( )
             .addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
             .addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
         };
-        vk::check(
+        gpu::check(
             vkCreateSampler( vulkan.device, &sampler_info, nullptr, &sampler ),
             "Failed to create atmosphere LUT sampler"
         );
@@ -269,7 +269,7 @@ void draw_atmosphere(
             VK_SAMPLE_COUNT_1_BIT,
             false,
             true,
-            vk::create::shader_module( atmosphere::SHADER_PATH ),
+            gpu::create::shader_module( atmosphere::SHADER_PATH ),
             engine::ShaderEntryPointStrings::defaults( ),
             false,
             false

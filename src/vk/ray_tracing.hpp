@@ -9,7 +9,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <volk.h>
 
-namespace racecar::vk::rt {
+namespace racecar::gpu::rt {
 
 struct RayTracingProperties {
     uint64_t shader_group_base_alignment = 0;

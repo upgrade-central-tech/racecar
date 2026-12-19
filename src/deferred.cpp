@@ -107,22 +107,22 @@ std::vector<engine::ImageBarrier> init_gbuffer_image_barriers( deferred::GBuffer
         init_to_color_write( gbuffers.GBuffer_Albedo ),
         init_to_color_write( gbuffers.GBuffer_Packed_Data ),
         engine::ImageBarrier {
-            .src_stage = VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
-            .src_access = VK_ACCESS_2_NONE,
-            .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-            .dst_stage = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT,
-            .dst_access = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
-            .dst_layout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
+            .src_stage = vk::PipelineStageFlagBits2::eTopOfPipe,
+            .src_access = vk::AccessFlagBits2::eNone,
+            .src_layout = vk::ImageLayout::eUndefined,
+            .dst_stage = vk::PipelineStageFlagBits2::eEarlyFragmentTests,
+            .dst_access = vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
+            .dst_layout = vk::ImageLayout::eDepthAttachmentOptimal,
             .image = &gbuffers.GBuffer_Depth,
             .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_DEPTH,
         },
         engine::ImageBarrier {
-            .src_stage = VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
-            .src_access = VK_ACCESS_2_NONE,
-            .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-            .dst_stage = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT,
-            .dst_access = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
-            .dst_layout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
+            .src_stage = vk::PipelineStageFlagBits2::eTopOfPipe,
+            .src_access = vk::AccessFlagBits2::eNone,
+            .src_layout = vk::ImageLayout::eUndefined,
+            .dst_stage = vk::PipelineStageFlagBits2::eEarlyFragmentTests,
+            .dst_access = vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
+            .dst_layout = vk::ImageLayout::eDepthAttachmentOptimal,
             .image = &gbuffers.GBuffer_DepthMS,
             .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_DEPTH,
         },
@@ -132,12 +132,12 @@ std::vector<engine::ImageBarrier> init_gbuffer_image_barriers( deferred::GBuffer
 engine::ImageBarrier init_to_color_write( engine::Image& image )
 {
     return {
-        .src_stage = VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
-        .src_access = VK_ACCESS_2_NONE,
-        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-        .dst_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        .dst_access = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-        .dst_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        .src_stage = vk::PipelineStageFlagBits2::eTopOfPipe,
+        .src_access = vk::AccessFlagBits2::eNone,
+        .src_layout = vk::ImageLayout::eUndefined,
+        .dst_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        .dst_access = vk::AccessFlagBits2::eColorAttachmentWrite,
+        .dst_layout = vk::ImageLayout::eColorAttachmentOptimal,
         .image = &image,
         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
     };
@@ -146,12 +146,12 @@ engine::ImageBarrier init_to_color_write( engine::Image& image )
 engine::ImageBarrier color_write_to_frag_read( engine::Image& image )
 {
     return {
-        .src_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        .src_access = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-        .src_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-        .dst_stage = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
-        .dst_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+        .src_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        .src_access = vk::AccessFlagBits2::eColorAttachmentWrite,
+        .src_layout = vk::ImageLayout::eColorAttachmentOptimal,
+        .dst_stage = vk::PipelineStageFlagBits2::eFragmentShader,
+        .dst_access = vk::AccessFlagBits2::eShaderRead,
+        .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
         .image = &image,
         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
     };
@@ -212,12 +212,12 @@ void create_top_pipeline_barriers(
     top_pipeline_barrier_desc->image_barriers = deferred::init_gbuffer_image_barriers( gbuffers );
 
     top_pipeline_barrier_desc->image_barriers.push_back( {
-        .src_stage = VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
-        .src_access = VK_ACCESS_2_NONE,
-        .src_layout = VK_IMAGE_LAYOUT_UNDEFINED,
-        .dst_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        .dst_access = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-        .dst_layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        .src_stage = vk::PipelineStageFlagBits2::eTopOfPipe,
+        .src_access = vk::AccessFlagBits2::eNone,
+        .src_layout = vk::ImageLayout::eUndefined,
+        .dst_stage = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        .dst_access = vk::AccessFlagBits2::eColorAttachmentWrite,
+        .dst_layout = vk::ImageLayout::eColorAttachmentOptimal,
         .image = &screen_color,
         .range = engine::VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_COLOR,
     } );

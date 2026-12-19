@@ -13,10 +13,10 @@ namespace {
 
 vkb::Swapchain create_swapchain( SDL_Window* window )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     VkSurfaceCapabilitiesKHR capabilities = { };
 
-    vk::check(
+    gpu::check(
         vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
             vulkan.device.physical_device,
             vulkan.surface,
@@ -103,7 +103,7 @@ vkb::Swapchain create_swapchain( SDL_Window* window )
 
 void create_frame_data( )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     engine::State& engine = engine::State::GetMut( );
     size_t num_images = engine.swapchain_images.size( );
 
@@ -112,26 +112,26 @@ void create_frame_data( )
     engine.frame_overlap = static_cast<uint32_t>( num_images );
     engine.frame_number = 0;
 
-    const VkCommandBufferAllocateInfo cmd_buf_info = vk::create::command_buffer_allocate_info(
+    const VkCommandBufferAllocateInfo cmd_buf_info = gpu::create::command_buffer_allocate_info(
         engine.cmd_pool,
         1
     );
-    const VkSemaphoreCreateInfo semaphore_info = vk::create::semaphore_info( );
-    const VkFenceCreateInfo fence_info = vk::create::fence_info( VK_FENCE_CREATE_SIGNALED_BIT );
+    const VkSemaphoreCreateInfo semaphore_info = gpu::create::semaphore_info( );
+    const VkFenceCreateInfo fence_info = gpu::create::fence_info( VK_FENCE_CREATE_SIGNALED_BIT );
 
     for ( uint32_t i = 0; i < engine.frame_overlap; i++ ) {
         FrameData& frame = engine.frames[i];
         SwapchainSemaphores& swapchain_semaphores = engine.swapchain_semaphores[i];
 
-        vk::check(
+        gpu::check(
             vkAllocateCommandBuffers( vulkan.device, &cmd_buf_info, &frame.start_cmdbuf ),
             "Failed to create start command buffer"
         );
-        vk::check(
+        gpu::check(
             vkAllocateCommandBuffers( vulkan.device, &cmd_buf_info, &frame.render_cmdbuf ),
             "Failed to create render command buffer"
         );
-        vk::check(
+        gpu::check(
             vkAllocateCommandBuffers( vulkan.device, &cmd_buf_info, &frame.end_cmdbuf ),
             "Failed to create end command buffer"
         );
@@ -142,25 +142,25 @@ void create_frame_data( )
             { frame.start_cmdbuf, frame.render_cmdbuf, frame.end_cmdbuf }
         );
 
-        vk::check(
+        gpu::check(
             vkCreateSemaphore( vulkan.device, &semaphore_info, nullptr, &frame.start_render_smp ),
             "Failed to create start render state semaphore"
         );
         vulkan.destructor_stack.push( vulkan.device, frame.start_render_smp, vkDestroySemaphore );
 
-        vk::check(
+        gpu::check(
             vkCreateSemaphore( vulkan.device, &semaphore_info, nullptr, &frame.render_end_smp ),
             "Failed to create end render state semaphore"
         );
         vulkan.destructor_stack.push( vulkan.device, frame.render_end_smp, vkDestroySemaphore );
 
-        vk::check(
+        gpu::check(
             vkCreateSemaphore( vulkan.device, &semaphore_info, nullptr, &frame.acquire_start_smp ),
             "Failed to create acquire start state semaphore"
         );
         vulkan.destructor_stack.push( vulkan.device, frame.acquire_start_smp, vkDestroySemaphore );
 
-        vk::check(
+        gpu::check(
             vkCreateSemaphore(
                 vulkan.device,
                 &semaphore_info,
@@ -172,7 +172,7 @@ void create_frame_data( )
         vulkan.destructor_stack
             .push( vulkan.device, swapchain_semaphores.end_present_smp, vkDestroySemaphore );
 
-        vk::check(
+        gpu::check(
             vkCreateFence( vulkan.device, &fence_info, nullptr, &frame.render_fence ),
             "Failed to create render fence"
         );
@@ -199,7 +199,7 @@ const State& State::GetConst( ) { return GetMut( ); }
 
 void initialize( Context& ctx )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     State& engine = State::GetMut( );
 
     try {
@@ -233,12 +233,12 @@ void initialize( Context& ctx )
         }
 
         {
-            VkCommandPoolCreateInfo graphics_cmd_pool_info = vk::create::command_pool_info(
+            VkCommandPoolCreateInfo graphics_cmd_pool_info = gpu::create::command_pool_info(
                 vulkan.graphics_queue_family,
                 VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT
             );
 
-            vk::check(
+            gpu::check(
                 vkCreateCommandPool(
                     vulkan.device,
                     &graphics_cmd_pool_info,

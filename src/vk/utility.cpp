@@ -2,7 +2,7 @@
 
 #include "create.hpp"
 
-namespace racecar::vk::utility {
+namespace racecar::gpu::utility {
 
 void transition_image_mips(
     VkCommandBuffer command_buffer,
@@ -28,7 +28,7 @@ void transition_image_mips(
         .newLayout = new_layout,
 
         .image = image,
-        .subresourceRange = vk::create::image_subresource_range( aspect_flags ),
+        .subresourceRange = gpu::create::image_subresource_range( aspect_flags ),
     };
 
     image_barrier.subresourceRange.levelCount = mip_levels;
@@ -74,7 +74,7 @@ void transition_image(
         .newLayout = new_layout,
 
         .image = image,
-        .subresourceRange = vk::create::image_subresource_range( aspect_flags ),
+        .subresourceRange = gpu::create::image_subresource_range( aspect_flags ),
     };
 
     VkDependencyInfo dependency_info = {
@@ -153,4 +153,4 @@ float eval_SH( uint32_t lm_index, glm::vec3 direction )
 
 float area_element( float x, float y ) { return atan2( x * y, sqrt( x * x + y * y + 1.0f ) ); }
 
-} // namespace racecar::vk::utility
+} // namespace racecar::gpu::utility

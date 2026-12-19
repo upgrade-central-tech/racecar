@@ -23,7 +23,7 @@ Pipeline create_gfx_pipeline(
     bool wireframe
 )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
 
     VkPipelineVertexInputStateCreateInfo
         vertex_input_info = vertex_input_state_create_info.value_or(
@@ -125,7 +125,7 @@ Pipeline create_gfx_pipeline(
             pipeline_layout_info.pSetLayouts = layouts.data( );
         }
 
-        vk::check(
+        gpu::check(
             vkCreatePipelineLayout(
                 vulkan.device,
                 &pipeline_layout_info,
@@ -141,12 +141,12 @@ Pipeline create_gfx_pipeline(
 
     if ( !enable_tessellation_shaders ) {
         shader_stages = {
-            vk::create::pipeline_shader_stage_info(
+            gpu::create::pipeline_shader_stage_info(
                 VK_SHADER_STAGE_VERTEX_BIT,
                 shader_module,
                 shader_entry_point_strings.vertex_entry_name
             ),
-            vk::create::pipeline_shader_stage_info(
+            gpu::create::pipeline_shader_stage_info(
                 VK_SHADER_STAGE_FRAGMENT_BIT,
                 shader_module,
                 shader_entry_point_strings.fragment_entry_name
@@ -154,22 +154,22 @@ Pipeline create_gfx_pipeline(
         };
     } else {
         shader_stages = {
-            vk::create::pipeline_shader_stage_info(
+            gpu::create::pipeline_shader_stage_info(
                 VK_SHADER_STAGE_VERTEX_BIT,
                 shader_module,
                 shader_entry_point_strings.vertex_entry_name
             ),
-            vk::create::pipeline_shader_stage_info(
+            gpu::create::pipeline_shader_stage_info(
                 VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT,
                 shader_module,
                 shader_entry_point_strings.tess_control_entry_name
             ),
-            vk::create::pipeline_shader_stage_info(
+            gpu::create::pipeline_shader_stage_info(
                 VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT,
                 shader_module,
                 shader_entry_point_strings.tess_eval_entry_name
             ),
-            vk::create::pipeline_shader_stage_info(
+            gpu::create::pipeline_shader_stage_info(
                 VK_SHADER_STAGE_FRAGMENT_BIT,
                 shader_module,
                 shader_entry_point_strings.fragment_entry_name
@@ -203,7 +203,7 @@ Pipeline create_gfx_pipeline(
         .renderPass = nullptr,
     };
 
-    vk::check(
+    gpu::check(
         vkCreateGraphicsPipelines(
             vulkan.device,
             nullptr,
@@ -225,7 +225,7 @@ Pipeline create_compute_pipeline(
     std::string_view entry_name
 )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     Pipeline compute_pipeline;
 
     {
@@ -268,7 +268,7 @@ Pipeline create_compute_pipeline(
     };
 
     VkPipeline compute_pipeline_handle;
-    vk::check(
+    gpu::check(
         vkCreateComputePipelines(
             vulkan.device,
             VK_NULL_HANDLE,

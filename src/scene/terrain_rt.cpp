@@ -23,7 +23,7 @@ void create_mesh_buffers( TerrainRayTracingInfo* info )
 
     for ( uint32_t i = 0; i < engine.frame_overlap; ++i ) {
         info->dynamic_terrain_mesh_buffer.push_back(
-            vk::mem::create_buffer(
+            gpu::mem::create_buffer(
                 sizeof( TerrainRTVertex ) * TERRAIN_RT_VERTEX_COUNT,
                 VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT |
                     VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR,
@@ -55,7 +55,7 @@ void create_grid_uniform( TerrainRayTracingInfo* info )
 
 void create_descriptor_sets( TerrainRayTracingInfo* info )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
 
     info->uniform_desc_set = engine::generate_descriptor_set(
         {
@@ -142,14 +142,14 @@ void create_index_buffer( TerrainRayTracingInfo* info )
 
     const size_t byte_size = indices.size( ) * sizeof( uint32_t );
 
-    info->terrain_index_buffer = vk::mem::create_buffer(
+    info->terrain_index_buffer = gpu::mem::create_buffer(
         byte_size,
         VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT |
             VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR,
         VMA_MEMORY_USAGE_GPU_ONLY
     );
 
-    vk::mem::AllocatedBuffer staging = vk::mem::create_buffer(
+    gpu::mem::AllocatedBuffer staging = gpu::mem::create_buffer(
         byte_size,
         VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
         VMA_MEMORY_USAGE_CPU_ONLY
@@ -167,7 +167,7 @@ void create_shading_desc_set(
     TerrainRayTracingInfo* info, const std::vector<VkAccelerationStructureKHR>& tlas_handles
 )
 {
-    const vk::Common& vulkan = vk::Common::GetConst( );
+    const gpu::Common& vulkan = gpu::Common::GetConst( );
     geometry::Terrain& terrain = *info->terrain;
 
     info->shading_desc_set = engine::generate_descriptor_set(
@@ -240,7 +240,7 @@ void create_shading_desc_set(
 
 void create_acceleration_structures( TerrainRayTracingInfo* info )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     const engine::State& engine = engine::State::GetConst( );
 
     info->dynamic_terrain_blas.clear( );
@@ -250,7 +250,7 @@ void create_acceleration_structures( TerrainRayTracingInfo* info )
     info->tlas.resize( engine.frame_overlap );
 
     for ( uint32_t i = 0; i < engine.frame_overlap; ++i ) {
-        vk::rt::alloc_blas(
+        gpu::rt::alloc_blas(
             vulkan.device,
             vulkan.allocator,
             info->dynamic_terrain_blas[i],
@@ -267,13 +267,13 @@ void create_acceleration_structures( TerrainRayTracingInfo* info )
             vulkan.destructor_stack
         );
 
-        vk::rt::alloc_tlas(
+        gpu::rt::alloc_tlas(
             vulkan.device,
             vulkan.allocator,
             info->tlas[i],
             vulkan.ray_tracing_properties,
             {
-                vk::rt::Object {
+                gpu::rt::Object {
                     .blas = &info->dynamic_terrain_blas[i],
                     .transform = glm::identity<glm::mat4>( ),
                 },
@@ -289,7 +289,7 @@ void create_acceleration_structures( TerrainRayTracingInfo* info )
 
     std::vector<VkAccelerationStructureKHR> tlas_handles;
     tlas_handles.reserve( info->tlas.size( ) );
-    for ( const vk::rt::AccelerationStructure& tlas : info->tlas ) {
+    for ( const gpu::rt::AccelerationStructure& tlas : info->tlas ) {
         tlas_handles.push_back( tlas.handle );
     }
 
@@ -325,7 +325,7 @@ void init_terrain_ray_tracing_info( TerrainRayTracingInfo* out_info, geometry::T
             out_info->mesh_buffer_desc_set.layouts[0],
             out_info->gamestate_desc_set->layouts[0],
         },
-        vk::create::shader_module( TERRAIN_RT_DISPLACE_SHADER_MODULE_PATH ),
+        gpu::create::shader_module( TERRAIN_RT_DISPLACE_SHADER_MODULE_PATH ),
         "cs_terrain_rt_displace"
     );
 
@@ -363,10 +363,10 @@ void add_terrain_rt_build_pass( TerrainRayTracingInfo& info, engine::TaskList& t
                 {
                     engine::BufferBarrier {
                         .buffer = info.dynamic_terrain_mesh_buffer,
-                        .src_stage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-                        .src_access = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
-                        .dst_stage = VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
-                        .dst_access = VK_ACCESS_2_SHADER_READ_BIT,
+                        .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
+                        .src_access = vk::AccessFlagBits2::eShaderStorageWrite,
+                        .dst_stage = vk::PipelineStageFlagBits2::eAccelerationStructureBuildKHR,
+                        .dst_access = vk::AccessFlagBits2::eShaderRead,
                     },
                 },
             .image_barriers = { },
@@ -380,10 +380,10 @@ void add_terrain_rt_build_pass( TerrainRayTracingInfo& info, engine::TaskList& t
             const engine::State& engine = engine::State::GetConst( );
             const size_t frame = engine.get_frame_index( );
 
-            vk::rt::build_blas( cmd_buf, info.dynamic_terrain_blas[frame] );
+            gpu::rt::build_blas( cmd_buf, info.dynamic_terrain_blas[frame] );
 
             // lowk unnecessary for now
-            vk::rt::build_tlas( cmd_buf, info.tlas[frame] );
+            gpu::rt::build_tlas( cmd_buf, info.tlas[frame] );
         },
         "Terrain RT Build"
     );

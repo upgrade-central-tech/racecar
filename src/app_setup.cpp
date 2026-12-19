@@ -31,7 +31,7 @@ Context initialize_context( bool use_fullscreen )
 {
     Context ctx;
     ctx.window = sdl::initialize( use_fullscreen );
-    vk::initialize( ctx.window );
+    gpu::initialize( ctx.window );
     return ctx;
 }
 
@@ -77,7 +77,7 @@ void load_samplers(
     VkSampler* linear_sampler, VkSampler* point_sampler, engine::DescriptorSet* sampler_desc_set
 )
 {
-    vk::Common& vulkan = vk::Common::GetMut( );
+    gpu::Common& vulkan = gpu::Common::GetMut( );
     // Simple set up for linear sampler
     VkSamplerCreateInfo sampler_linear_create_info = {
         .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
@@ -90,7 +90,7 @@ void load_samplers(
         .maxLod = 100,
     };
 
-    vk::check(
+    gpu::check(
         vkCreateSampler( vulkan.device, &sampler_linear_create_info, nullptr, linear_sampler ),
         "Failed to create sampler"
     );
@@ -106,7 +106,7 @@ void load_samplers(
         .maxLod = 100,
     };
 
-    vk::check(
+    gpu::check(
         vkCreateSampler( vulkan.device, &sampler_nearest_create_info, nullptr, point_sampler ),
         "Failed to create nearest smapler!"
     );
