@@ -150,10 +150,8 @@ void alloc_blas(
     );
     destructor_stack.push_free_vmabuffer(
         allocator,
-        {
-            .handle = blas.buffer,
-            .allocation = blas.allocation,
-        }
+        blas.buffer,
+        blas.allocation
     );
 
     VkBufferDeviceAddressInfo blas_address_info = {
@@ -184,10 +182,8 @@ void alloc_blas(
     );
     destructor_stack.push_free_vmabuffer(
         allocator,
-        {
-            .handle = scratchBuffer,
-            .allocation = scratchAllocation,
-        }
+        scratchBuffer,
+        scratchAllocation
     );
 
     VkBufferDeviceAddressInfo scratchAddressInfo = {
@@ -350,10 +346,8 @@ void alloc_tlas(
     );
     destructor_stack.push_free_vmabuffer(
         allocator,
-        {
-            .handle = instance_buffer,
-            .allocation = instance_allocation,
-        }
+        instance_buffer,
+        instance_allocation
     );
 
     memcpy( instance_alloc_info.pMappedData, instances.data( ), instanceBufferCI.size );
@@ -441,10 +435,8 @@ void alloc_tlas(
     );
     destructor_stack.push_free_vmabuffer(
         allocator,
-        {
-            .handle = tlas.buffer,
-            .allocation = tlas.allocation,
-        }
+        tlas.buffer,
+        tlas.allocation
     );
 
     VkBufferDeviceAddressInfo tlasAddressInfo = {
@@ -480,10 +472,8 @@ void alloc_tlas(
     );
     destructor_stack.push_free_vmabuffer(
         allocator,
-        {
-            .handle = scratchBuffer,
-            .allocation = scratchAllocation,
-        }
+        scratchBuffer,
+        scratchAllocation
     );
 
     // 3. Get the raw device address

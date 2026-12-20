@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vulkan/vulkan_core.h>
+#include <vulkan/vulkan_enums.hpp>
 namespace racecar::gpu {
 
 enum class ResourceType {
@@ -12,10 +13,10 @@ struct ResourceState {
     ResourceType type;
 
     // unused for buffer types
-    VkImageLayout layout;
-    
-    VkAccessFlags2 access;
-    VkPipelineStageFlags2 pipeline_stages;
+    vk::ImageLayout layout;
+
+    vk::AccessFlags2 access;
+    vk::PipelineStageFlags2 pipeline_stages;
 };
 
 }

@@ -6,12 +6,13 @@
 #include <volk.h>
 
 #include <algorithm>
+#include <utility>
 #include <vector>
 
 namespace racecar {
 
 struct IUniformBuffer {
-    virtual gpu::AllocatedBuffer buffer( size_t ) const = 0;
+    virtual const gpu::AllocatedBuffer& buffer( size_t ) const = 0;
     virtual void update( size_t frame_idx ) = 0;
     virtual void update_all( ) = 0;
 
@@ -23,12 +24,12 @@ template <typename T> struct UniformBuffer : IUniformBuffer {
 
     UniformBuffer( T data, std::vector<gpu::AllocatedBuffer> buffer )
         : data_( data )
-        , buffer_( buffer )
-        , dirty_( buffer.size( ), false )
+        , buffer_( std::move( buffer ) )
+        , dirty_( buffer_.size( ), false )
     {
     }
 
-    gpu::AllocatedBuffer buffer( size_t frame_idx ) const override
+    const gpu::AllocatedBuffer& buffer( size_t frame_idx ) const override
     {
         return buffer_[frame_idx];
     }
@@ -88,7 +89,7 @@ template <typename T> UniformBuffer<T> create_uniform_buffer( T input, size_t fr
         }
     }
 
-    return UniformBuffer( input, buffers );
+    return UniformBuffer( input, std::move( buffers ) );
 }
 
 } // namespace racecar

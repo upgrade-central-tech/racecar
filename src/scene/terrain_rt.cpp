@@ -362,7 +362,7 @@ void add_terrain_rt_build_pass( TerrainRayTracingInfo& info, engine::TaskList& t
             .buffer_barriers =
                 {
                     engine::BufferBarrier {
-                        .buffer = info.dynamic_terrain_mesh_buffer,
+                        .buffer = &info.dynamic_terrain_mesh_buffer,
                         .src_stage = vk::PipelineStageFlagBits2::eComputeShader,
                         .src_access = vk::AccessFlagBits2::eShaderStorageWrite,
                         .dst_stage = vk::PipelineStageFlagBits2::eAccelerationStructureBuildKHR,

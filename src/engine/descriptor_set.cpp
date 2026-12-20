@@ -303,7 +303,7 @@ void update_descriptor_set_acceleration_structure_per_frame(
 #endif // RACECAR_RAY_TRACING
 
 void update_descriptor_set_const_storage_buffer(
-    DescriptorSet& desc_set, gpu::AllocatedBuffer storage_buffer, int binding_idx
+    DescriptorSet& desc_set, const gpu::AllocatedBuffer& storage_buffer, int binding_idx
 )
 {
     const gpu::Common& vulkan = gpu::Common::GetConst( );

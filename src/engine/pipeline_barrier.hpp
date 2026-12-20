@@ -10,7 +10,8 @@ namespace racecar::engine {
 struct BufferBarrier {
     /// The buffer to surround the barrier
     /// Per-frame resource
-    std::vector<gpu::AllocatedBuffer> buffer;
+    /// Non-owning. Must outlive the task list.
+    const std::vector<gpu::AllocatedBuffer>* buffer = nullptr;
 
     /// the stage that the previous commands must reach
     vk::PipelineStageFlags2 src_stage;

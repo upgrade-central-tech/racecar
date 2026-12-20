@@ -30,12 +30,10 @@ void DestructorStack::push_free_cmd_bufs(
 }
 
 void DestructorStack::push_free_vmabuffer(
-    const VmaAllocator allocator, racecar::gpu::AllocatedBuffer buffer
+    const VmaAllocator allocator, VkBuffer buffer, VmaAllocation allocation
 )
 {
-    destructors.push( [=]( ) -> void {
-        vmaDestroyBuffer( allocator, buffer.handle, buffer.allocation );
-    } );
+    destructors.push( [=]( ) -> void { vmaDestroyBuffer( allocator, buffer, allocation ); } );
 }
 
 void DestructorStack::push_free_vmaimage(

@@ -59,7 +59,7 @@ void run_pipeline_barrier( const PipelineBarrierDescriptor& barrier, VkCommandBu
 
 VkBufferMemoryBarrier2 BufferBarrier::get_vk( size_t idx ) const
 {
-    if ( idx >= buffer.size( ) ) {
+    if ( idx >= buffer->size( ) ) {
         throw Exception( "[BufferBarrier] Expected one buffer per frame" );
     }
 
@@ -72,7 +72,7 @@ VkBufferMemoryBarrier2 BufferBarrier::get_vk( size_t idx ) const
         .dstAccessMask = static_cast<VkAccessFlags2>( dst_access ),
         .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
         .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-        .buffer = buffer[idx].handle,
+        .buffer = ( *buffer )[idx].handle,
         .offset = 0,
         .size = VK_WHOLE_SIZE,
     };

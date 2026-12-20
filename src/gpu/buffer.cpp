@@ -1,4 +1,6 @@
 #include "buffer.hpp"
+#include "resource_state.hpp"
+#include <vulkan/vulkan_enums.hpp>
 
 namespace racecar::gpu {
 
@@ -35,7 +37,18 @@ create_buffer( size_t alloc_size, VkBufferUsageFlags usage_flags, VmaMemoryUsage
         ),
         "Failed to create GPU buffer"
     );
-    vulkan.destructor_stack.push_free_vmabuffer( vulkan.allocator, new_buffer );
+    vulkan.destructor_stack.push_free_vmabuffer(
+        vulkan.allocator,
+        new_buffer.handle,
+        new_buffer.allocation
+    );
+
+    new_buffer.resource_state = {
+        .type = ResourceType::Buffer,
+        .layout = vk::ImageLayout::eUndefined,
+        .access = vk::AccessFlagBits2::eNone,
+        .pipeline_stages = vk::PipelineStageFlagBits2::eNone
+    };
 
     return new_buffer;
 }
