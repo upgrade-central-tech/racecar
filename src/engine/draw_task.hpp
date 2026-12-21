@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../gpu/buffer.hpp"
 #include "../scene/scene.hpp"
 #include "descriptor_set.hpp"
 #include "pipeline.hpp"
@@ -11,8 +12,8 @@
 namespace racecar::engine {
 
 struct DrawResourceDescriptor {
-    std::vector<VkBuffer> vertex_buffers;
-    VkBuffer index_buffer = VK_NULL_HANDLE;
+    std::vector<gpu::AllocatedBuffer*> vertex_buffers;
+    gpu::AllocatedBuffer* index_buffer = nullptr;
 
     std::vector<VkDeviceSize> vertex_buffer_offsets;
     int32_t vertex_offset = 0;
@@ -21,8 +22,8 @@ struct DrawResourceDescriptor {
     uint32_t index_count = 0;
 
     static DrawResourceDescriptor from_mesh(
-        VkBuffer vertex_buffer,
-        VkBuffer index_buffer,
+        gpu::AllocatedBuffer* vertex_buffer,
+        gpu::AllocatedBuffer* index_buffer,
         uint32_t num_indices,
         const std::optional<scene::Primitive>& primitive
     );

@@ -117,8 +117,8 @@ void execute_transparency_pass(
 
     for ( const scene::Primitive* prim : transparent_prims ) {
         engine::DrawResourceDescriptor draw_descriptor = engine::DrawResourceDescriptor::from_mesh(
-            scene_mesh.mesh_buffers.vertex_buffer.handle,
-            scene_mesh.mesh_buffers.index_buffer.handle,
+            &scene_mesh.mesh_buffers.vertex_buffer,
+            &scene_mesh.mesh_buffers.index_buffer,
             static_cast<uint32_t>( scene_mesh.indices.size( ) ),
             *prim
         );

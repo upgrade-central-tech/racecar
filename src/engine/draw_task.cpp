@@ -42,17 +42,24 @@ void draw( const DrawTask& draw_task, const VkCommandBuffer& cmd_buf, const VkEx
         );
     }
 
+    std::vector<VkBuffer> vertex_buffers;
+    vertex_buffers.reserve( draw_task.draw_resource_descriptor.vertex_buffers.size( ) );
+    for ( const gpu::AllocatedBuffer* vertex_buffer :
+          draw_task.draw_resource_descriptor.vertex_buffers ) {
+        vertex_buffers.push_back( vertex_buffer->handle );
+    }
+
     vkCmdBindVertexBuffers(
         cmd_buf,
         gpu::binding::VERTEX_BUFFER,
-        static_cast<uint32_t>( draw_task.draw_resource_descriptor.vertex_buffers.size( ) ),
-        draw_task.draw_resource_descriptor.vertex_buffers.data( ),
+        static_cast<uint32_t>( vertex_buffers.size( ) ),
+        vertex_buffers.data( ),
         draw_task.draw_resource_descriptor.vertex_buffer_offsets.data( )
     );
 
     vkCmdBindIndexBuffer(
         cmd_buf,
-        draw_task.draw_resource_descriptor.index_buffer,
+        draw_task.draw_resource_descriptor.index_buffer->handle,
         0,
         VK_INDEX_TYPE_UINT32
     );
@@ -68,8 +75,8 @@ void draw( const DrawTask& draw_task, const VkCommandBuffer& cmd_buf, const VkEx
 }
 
 DrawResourceDescriptor DrawResourceDescriptor::from_mesh(
-    VkBuffer vertex_buffer,
-    VkBuffer index_buffer,
+    gpu::AllocatedBuffer* vertex_buffer,
+    gpu::AllocatedBuffer* index_buffer,
     uint32_t num_indices,
     const std::optional<scene::Primitive>& primitive
 )

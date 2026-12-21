@@ -115,8 +115,8 @@ void create_reflection_pass_resources(
     );
 
     engine::DrawResourceDescriptor reflection_prepass_desc {
-        .vertex_buffers = { quad_mesh.mesh_buffers.vertex_buffer.handle },
-        .index_buffer = quad_mesh.mesh_buffers.index_buffer.handle,
+        .vertex_buffers = { &quad_mesh.mesh_buffers.vertex_buffer },
+        .index_buffer = &quad_mesh.mesh_buffers.index_buffer,
         .vertex_buffer_offsets = { 0 },
         .index_count = uint32_t( quad_mesh.indices.size( ) ),
     };

@@ -535,7 +535,7 @@ void draw_volumetric(
         }
     );
 
-    const geometry::quad::Mesh& volumetric_mesh = volumetric.scene_mesh;
+    geometry::quad::Mesh& volumetric_mesh = volumetric.scene_mesh;
 
     // We ideally don't want to render this at full resolution. That would take too much time!
     engine::GfxTask volumetric_gfx_task = {
@@ -656,8 +656,8 @@ void draw_volumetric(
     volumetric_gfx_task.draw_tasks.push_back( {
         .draw_resource_descriptor =
             {
-                .vertex_buffers = { volumetric_mesh.mesh_buffers.vertex_buffer.handle },
-                .index_buffer = volumetric_mesh.mesh_buffers.index_buffer.handle,
+                .vertex_buffers = { &volumetric_mesh.mesh_buffers.vertex_buffer },
+                .index_buffer = &volumetric_mesh.mesh_buffers.index_buffer,
                 .vertex_buffer_offsets = { 0 },
                 .index_count = static_cast<uint32_t>( volumetric_mesh.indices.size( ) ),
             },
@@ -719,9 +719,9 @@ void draw_volumetric(
         .draw_resource_descriptor =
             engine::DrawResourceDescriptor {
                 .vertex_buffers =
-                    { geometry::quad::Mesh::get_instance( ).mesh_buffers.vertex_buffer.handle },
-                .index_buffer = geometry::quad::Mesh::get_instance( )
-                                    .mesh_buffers.index_buffer.handle,
+                    { &geometry::quad::Mesh::get_instance( ).mesh_buffers.vertex_buffer },
+                .index_buffer = &geometry::quad::Mesh::get_instance( )
+                                    .mesh_buffers.index_buffer,
                 .vertex_buffer_offsets = { 0 },
                 .index_count = static_cast<uint32_t>(
                     geometry::quad::Mesh::get_instance( ).indices.size( )
@@ -806,9 +806,9 @@ void draw_volumetric(
         .draw_resource_descriptor =
             engine::DrawResourceDescriptor {
                 .vertex_buffers =
-                    { geometry::quad::Mesh::get_instance( ).mesh_buffers.vertex_buffer.handle },
-                .index_buffer = geometry::quad::Mesh::get_instance( )
-                                    .mesh_buffers.index_buffer.handle,
+                    { &geometry::quad::Mesh::get_instance( ).mesh_buffers.vertex_buffer },
+                .index_buffer = &geometry::quad::Mesh::get_instance( )
+                                    .mesh_buffers.index_buffer,
                 .vertex_buffer_offsets = { 0 },
                 .index_count = static_cast<uint32_t>(
                     geometry::quad::Mesh::get_instance( ).indices.size( )
@@ -900,8 +900,8 @@ void draw_volumetric(
     volumetric_composite_task.draw_tasks.push_back( {
         .draw_resource_descriptor =
             {
-                .vertex_buffers = { volumetric_mesh.mesh_buffers.vertex_buffer.handle },
-                .index_buffer = volumetric_mesh.mesh_buffers.index_buffer.handle,
+                .vertex_buffers = { &volumetric_mesh.mesh_buffers.vertex_buffer },
+                .index_buffer = &volumetric_mesh.mesh_buffers.index_buffer,
                 .vertex_buffer_offsets = { 0 },
                 .index_count = static_cast<uint32_t>( volumetric_mesh.indices.size( ) ),
             },

@@ -85,8 +85,8 @@ void add_prim_draw_tasks(
     for ( const scene::Primitive* prim : prims ) {
         // Create a new draw resource descriptor for this primitive
         engine::DrawResourceDescriptor draw_descriptor = engine::DrawResourceDescriptor::from_mesh(
-            scene_mesh.mesh_buffers.vertex_buffer.handle,
-            scene_mesh.mesh_buffers.index_buffer.handle,
+            &scene_mesh.mesh_buffers.vertex_buffer,
+            &scene_mesh.mesh_buffers.index_buffer,
             static_cast<uint32_t>( scene_mesh.indices.size( ) ),
             *prim
         );

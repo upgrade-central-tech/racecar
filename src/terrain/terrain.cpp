@@ -638,8 +638,8 @@ void draw_terrain_prepass(
     );
 
     engine::DrawResourceDescriptor draw_descriptor = {
-        .vertex_buffers = { terrain.mesh_buffers.vertex_buffer.handle },
-        .index_buffer = terrain.mesh_buffers.index_buffer.handle,
+        .vertex_buffers = { &terrain.mesh_buffers.vertex_buffer },
+        .index_buffer = &terrain.mesh_buffers.index_buffer,
         .vertex_buffer_offsets = { 0 },
         .index_count = static_cast<uint32_t>( terrain.indices.size( ) ),
     };
@@ -716,8 +716,8 @@ void draw_terrain_wireframe(
     };
 
     engine::DrawResourceDescriptor draw_descriptor = {
-        .vertex_buffers = { terrain.mesh_buffers.vertex_buffer.handle },
-        .index_buffer = terrain.mesh_buffers.index_buffer.handle,
+        .vertex_buffers = { &terrain.mesh_buffers.vertex_buffer },
+        .index_buffer = &terrain.mesh_buffers.index_buffer,
         .vertex_buffer_offsets = { 0 },
         .index_count = static_cast<uint32_t>( terrain.indices.size( ) ),
     };
