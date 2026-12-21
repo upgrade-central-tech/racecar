@@ -61,8 +61,8 @@ bool sync_material_table(
 );
 
 engine::DescriptorSet create_combined_textures_desc_set(
-    const std::vector<const engine::Image*>& albedo_textures,
-    const std::vector<const engine::Image*>& metallic_roughness_textures
+    const std::vector<engine::Image*>& albedo_textures,
+    const std::vector<engine::Image*>& metallic_roughness_textures
 );
 
 void update_rt_uniform_buffers(

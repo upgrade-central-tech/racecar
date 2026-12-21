@@ -1,19 +1,48 @@
 #pragma once
 
 #include "../gpu/common.hpp"
+#include "gpu/buffer.hpp"
+#include "gpu/resource_state.hpp"
 #include "image.h"
 #include "state.hpp"
 #include "uniform_buffer.hpp"
 
 #include <volk.h>
+#include <vulkan/vulkan_core.h>
+#include <vulkan/vulkan_enums.hpp>
 
 #include <vector>
 
 namespace racecar::engine {
 
+struct ImageData {
+    Image* image = nullptr;
+    VkImageSubresourceRange range;
+    VkImageLayout layout;
+};
+
+struct DescriptorResourceEntry {
+    gpu::ResourceType resource_type;
+    std::vector<gpu::ResourceAccessState> access_state;
+
+    // per resource
+    std::vector<ImageData> images;
+    std::vector<gpu::AllocatedBuffer*> buffers;
+};
+
+struct DescriptorSetResourceTable {
+    // per-binding (arrays)
+    std::vector<DescriptorResourceEntry> entries;
+};
+
 struct DescriptorSet {
     std::vector<VkDescriptorSet> descriptor_sets;
     std::vector<VkDescriptorSetLayout> layouts;
+
+    VkShaderStageFlags shader_stage_flags; 
+
+    // per-frame
+    std::vector<DescriptorSetResourceTable> descriptor_resource_tables;
 };
 
 DescriptorSet generate_descriptor_set(
@@ -28,7 +57,7 @@ DescriptorSet generate_array_descriptor_set(
 
 template <typename UBData>
 void update_descriptor_set_uniform(
-    DescriptorSet& desc_set, const UniformBuffer<UBData>& uniform_buffer, int binding_idx
+    DescriptorSet& desc_set, UniformBuffer<UBData>& uniform_buffer, int binding_idx
 )
 {
     const gpu::Common& vulkan = gpu::Common::GetConst( );
@@ -40,6 +69,8 @@ void update_descriptor_set_uniform(
             .offset = 0,
             .range = sizeof( UBData ),
         };
+
+        desc_set.descriptor_resource_tables[i].entries[static_cast<size_t>(binding_idx)].buffers[0] = &uniform_buffer.buffer(i);
 
         VkWriteDescriptorSet write = {
             .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
@@ -55,28 +86,28 @@ void update_descriptor_set_uniform(
 }
 
 void update_descriptor_set_const_storage_buffer(
-    DescriptorSet& desc_set, const gpu::AllocatedBuffer& storage_buffer, int binding_idx
+    DescriptorSet& desc_set, gpu::AllocatedBuffer& storage_buffer, int binding_idx
 );
 
 void update_descriptor_set_image_array(
     DescriptorSet& desc_set,
-    const std::vector<const Image*>& imgs,
+    const std::vector<Image*>& imgs,
     VkImageLayout img_layout,
     int binding_idx,
     uint32_t array_count
 );
 
 void update_descriptor_set_depth_image(
-    DescriptorSet& desc_set, const Image& depth_img, int binding_idx
+    DescriptorSet& desc_set, Image& depth_img, int binding_idx
 );
 
 void update_descriptor_set_image(
-    DescriptorSet& desc_set, const Image& rw_img, VkImageLayout img_layout, int binding_idx
+    DescriptorSet& desc_set, Image& rw_img, VkImageLayout img_layout, int binding_idx
 );
 
 void update_descriptor_set_image_mip(
     DescriptorSet& desc_set,
-    const Image& rw_img,
+    Image& rw_img,
     VkImageLayout img_layout,
     int binding_idx,
     size_t mip

@@ -389,8 +389,8 @@ void draw_volumetric(
     [[maybe_unused]] Volumetric& volumetric,
     [[maybe_unused]] engine::TaskList& task_list,
     engine::Image& color_attachment,
-    const engine::Image& irradiance_lut,
-    const engine::Image& transmittance_lut,
+    engine::Image& irradiance_lut,
+    engine::Image& transmittance_lut,
     UniformBuffer<ub_data::Camera>& camera_ubuffer
 )
 {

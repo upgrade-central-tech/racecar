@@ -246,8 +246,8 @@ engine::DescriptorSet create_car_desc_set(
 }
 
 engine::DescriptorSet create_combined_textures_desc_set(
-    const std::vector<const engine::Image*>& albedo_textures,
-    const std::vector<const engine::Image*>& metallic_roughness_textures
+    const std::vector<engine::Image*>& albedo_textures,
+    const std::vector<engine::Image*>& metallic_roughness_textures
 )
 {
     engine::DescriptorSet combined_textures_desc_set = engine::generate_array_descriptor_set(

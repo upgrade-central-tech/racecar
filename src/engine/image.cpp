@@ -194,6 +194,7 @@ Image allocate_vma_image(
             format,
             allocated_image.vk_image,
             image_view_type,
+            // this should probably respect more depth types
             format == VK_FORMAT_D32_SFLOAT ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT
         );
         image_view_info.subresourceRange.levelCount = image_info.mipLevels;

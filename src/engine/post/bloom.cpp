@@ -174,7 +174,7 @@ void add_bloom( BloomPass* pass_out, TaskList& task_list, Image& inout, Image& w
             }
         );
 
-        const Image& input_image = i == 0 ? write_only : pass.images[i - 1];
+        Image& input_image = i == 0 ? write_only : pass.images[i - 1];
         VkExtent3D output_extent = pass.images[i].image_extent;
 
         engine::DescriptorSet downsample_desc_set = engine::generate_descriptor_set(
@@ -261,7 +261,7 @@ void add_bloom( BloomPass* pass_out, TaskList& task_list, Image& inout, Image& w
             }
         );
 
-        const Image& output_image = i == 0 ? inout : pass.images[i - 1];
+        Image& output_image = i == 0 ? inout : pass.images[i - 1];
         VkExtent3D output_extent = output_image.image_extent;
 
         engine::DescriptorSet upsample_desc_set = engine::generate_descriptor_set(

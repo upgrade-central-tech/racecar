@@ -13,6 +13,7 @@ namespace racecar {
 
 struct IUniformBuffer {
     virtual const gpu::AllocatedBuffer& buffer( size_t ) const = 0;
+    virtual gpu::AllocatedBuffer& buffer( size_t ) = 0;
     virtual void update( size_t frame_idx ) = 0;
     virtual void update_all( ) = 0;
 
@@ -30,6 +31,11 @@ template <typename T> struct UniformBuffer : IUniformBuffer {
     }
 
     const gpu::AllocatedBuffer& buffer( size_t frame_idx ) const override
+    {
+        return buffer_[frame_idx];
+    }
+
+    gpu::AllocatedBuffer& buffer( size_t frame_idx ) override
     {
         return buffer_[frame_idx];
     }

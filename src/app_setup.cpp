@@ -231,7 +231,7 @@ void create_raymarch_tex_sets( engine::DescriptorSet* raymarch_tex_sets )
         VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT
     );
 
-    engine::Image test_data_3D = geometry::generate_test_3D( );
+    static engine::Image test_data_3D = geometry::generate_test_3D( );
     engine::update_descriptor_set_image(
         *raymarch_tex_sets,
         test_data_3D,
@@ -284,12 +284,12 @@ void load_model_primitive_material_data(
     std::vector<glm::mat4>& transforms,
     std::vector<const scene::Primitive*>& prims,
     ub_data::RTTextureUniform& rt_texture_uniform,
-    std::vector<const engine::Image*>& albedo_textures,
-    std::vector<const engine::Image*>& metallic_roughness_textures,
+    std::vector<engine::Image*>& albedo_textures,
+    std::vector<engine::Image*>& metallic_roughness_textures,
     std::vector<engine::DescriptorSet>& material_desc_sets
 )
 {
-    const engine::Image fallback_texture = create_fallback_texture( );
+    static engine::Image fallback_texture = create_fallback_texture( );
 
     int tex_count = 0;
     for ( const std::unique_ptr<scene::Node>& node : scene.nodes ) {

@@ -23,8 +23,8 @@ bool debug_texture_is_on( )
 void initialize_debug_texture_pass(
     DebugTexturePass& pass,
     engine::Image& screen_buffer,
-    const std::vector<const engine::Image*>& textures,
-    const UniformBuffer<ub_data::Camera>& camera_buffer
+    const std::vector<engine::Image*>& textures,
+    UniformBuffer<ub_data::Camera>& camera_buffer
 )
 {
     const engine::State& engine = engine::State::GetConst( );

@@ -33,7 +33,7 @@ struct AtmosphereBaker {
 
 void initialize_atmosphere_baker(
     AtmosphereBaker& atms_baker,
-    const volumetric::Volumetric& volumetric,
+    volumetric::Volumetric& volumetric,
     engine::DescriptorSet& gamestate_desc_set
 );
 

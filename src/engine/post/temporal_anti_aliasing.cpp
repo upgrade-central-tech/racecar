@@ -11,9 +11,9 @@ static constexpr std::string_view ANTI_ALIASING_SHADER_PATH = "../shaders/post/a
 static constexpr std::string_view HISTORY_SHADER_PATH = "../shaders/post/aa/history_aa.spv";
 
 TAAPass add_taa(
-    const Image& input,
-    const Image& GBuffer_Depth,
-    const Image& GBuffer_Velocity,
+    Image& input,
+    Image& GBuffer_Depth,
+    Image& GBuffer_Velocity,
     Image& output,
     Image& history,
     TaskList& task_list,

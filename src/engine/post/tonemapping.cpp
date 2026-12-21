@@ -11,7 +11,7 @@ namespace racecar::engine::post {
 static constexpr std::string_view
     TONEMAPPING_SHADER_PATH = "../shaders/post/tonemapping/tonemapping.spv";
 
-TonemappingPass add_tonemapping( const Image& input, const Image& output, TaskList& task_list )
+TonemappingPass add_tonemapping( Image& input, Image& output, TaskList& task_list )
 {
     const engine::State& engine = engine::State::GetConst( );
 

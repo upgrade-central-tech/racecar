@@ -53,8 +53,8 @@ void load_model_primitive_material_data(
     std::vector<glm::mat4>& transforms,
     std::vector<const scene::Primitive*>& prims,
     ub_data::RTTextureUniform& rt_texture_uniform,
-    std::vector<const engine::Image*>& albedo_textures,
-    std::vector<const engine::Image*>& metallic_roughness_textures,
+    std::vector<engine::Image*>& albedo_textures,
+    std::vector<engine::Image*>& metallic_roughness_textures,
     std::vector<engine::DescriptorSet>& material_desc_sets
 );
 

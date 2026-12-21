@@ -37,7 +37,7 @@ engine::GfxTask create_depth_ms_gfx_task( deferred::GBuffers* gbuffers )
 void create_depth_ms_prepass(
     engine::DescriptorSet* depth_uniform_desc_set,
     engine::Pipeline* depth_ms_pipeline,
-    const UniformBuffer<ub_data::Camera>& camera_buffer,
+    UniformBuffer<ub_data::Camera>& camera_buffer,
     const geometry::scene::Mesh& scene_mesh,
     deferred::GBuffers* gbuffers,
     engine::DepthPrepassMS* depth_prepass_ms

@@ -19,9 +19,9 @@ struct TAAPass {
 };
 
 TAAPass add_taa(
-    const Image& input,
-    const Image& GBuffer_Depth,
-    const Image& GBuffer_Velocity,
+    Image& input,
+    Image& GBuffer_Depth,
+    Image& GBuffer_Velocity,
     Image& output,
     Image& history,
     TaskList& task_list,

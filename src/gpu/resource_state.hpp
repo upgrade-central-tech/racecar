@@ -5,7 +5,18 @@
 
 namespace racecar::gpu {
 
-enum class ResourceType { Image, Buffer };
+enum class ResourceType {
+    None,
+    Image,
+    Buffer
+};
+
+// this is really only relevant for rwimages but we're gonna globalize it anyways
+enum ResourceAccessState {
+    READ_ONLY,
+    WRITE_ONLY,
+    READ_WRITE
+};
 
 struct ResourceState {
     ResourceType type;
@@ -16,5 +27,11 @@ struct ResourceState {
     vk::AccessFlags2 access;
     vk::PipelineStageFlags2 pipeline_stages;
 };
+
+// helper function
+ResourceType get_descriptor_resource_type(VkDescriptorType type);
+
+// helper, but not exact e.g. RWTextures
+ResourceAccessState get_descriptor_resource_access_state(VkDescriptorType type);
 
 }
