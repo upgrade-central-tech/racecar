@@ -2,12 +2,10 @@
 
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
+
 namespace racecar::gpu {
 
-enum class ResourceType {
-    Image,
-    Buffer
-};
+enum class ResourceType { Image, Buffer };
 
 struct ResourceState {
     ResourceType type;

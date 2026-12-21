@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../log.hpp"
 #include "../gpu/buffer.hpp"
+#include "../log.hpp"
 
 #include <volk.h>
 

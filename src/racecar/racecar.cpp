@@ -234,9 +234,7 @@ void run( bool use_fullscreen )
     offset_data.update_all( );
 
     // Initialize RT vertex data buffer
-    gpu::AllocatedBuffer padded_vertex_data_buffer = create_padded_vertex_data_buffer(
-        scene_mesh
-    );
+    gpu::AllocatedBuffer padded_vertex_data_buffer = create_padded_vertex_data_buffer( scene_mesh );
 
     UniformBuffer<ub_data::MaterialTable> material_table = create_material_table(
         material_uniform_buffers

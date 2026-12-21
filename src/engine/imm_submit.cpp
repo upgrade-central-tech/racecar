@@ -1,7 +1,7 @@
 #include "imm_submit.hpp"
 
-#include "../log.hpp"
 #include "../gpu/create.hpp"
+#include "../log.hpp"
 
 namespace racecar::engine {
 
@@ -37,7 +37,11 @@ void immediate_submit(
     VkCommandBufferSubmitInfo command_buffer_submit_info = gpu::create::command_buffer_submit_info(
         command_buffer
     );
-    VkSubmitInfo2 submit = gpu::create::submit_info( &command_buffer_submit_info, nullptr, nullptr );
+    VkSubmitInfo2 submit = gpu::create::submit_info(
+        &command_buffer_submit_info,
+        nullptr,
+        nullptr
+    );
 
     gpu::check(
         vkQueueSubmit2( vulkan.graphics_queue, 1, &submit, immediate_submit.fence ),

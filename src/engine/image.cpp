@@ -1,8 +1,8 @@
 #include "image.h"
 
-#include "../log.hpp"
 #include "../gpu/create.hpp"
 #include "../gpu/utility.hpp"
+#include "../log.hpp"
 #include "imm_submit.hpp"
 
 #include <stb_image.h>

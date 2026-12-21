@@ -4,8 +4,8 @@
 #include "../engine/image.h"
 #include "../engine/task_list.hpp"
 #include "../geometry/gpu_mesh_buffers.hpp"
-#include "../gui.hpp"
 #include "../gpu/create.hpp"
+#include "../gui.hpp"
 #include "engine/compute_task.hpp"
 #include "engine/descriptor_set.hpp"
 #include "engine/gfx_task.hpp"
@@ -14,8 +14,8 @@
 #include "engine/pipeline_barrier.hpp"
 #include "engine/state.hpp"
 #include "engine/task_list.hpp"
-#include "settings.h"
 #include "gpu/create.hpp"
+#include "settings.h"
 
 #include <glm/ext/vector_float4.hpp>
 #include <vulkan/vulkan_core.h>

@@ -1,7 +1,7 @@
 #include "temporal_anti_aliasing.hpp"
 
-#include "../../settings.h"
 #include "../../gpu/create.hpp"
+#include "../../settings.h"
 
 #include <string_view>
 

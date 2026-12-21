@@ -148,11 +148,7 @@ void alloc_blas(
         &blas.allocation,
         nullptr
     );
-    destructor_stack.push_free_vmabuffer(
-        allocator,
-        blas.buffer,
-        blas.allocation
-    );
+    destructor_stack.push_free_vmabuffer( allocator, blas.buffer, blas.allocation );
 
     VkBufferDeviceAddressInfo blas_address_info = {
         .sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO,
@@ -180,11 +176,7 @@ void alloc_blas(
         &scratchAllocation,
         nullptr
     );
-    destructor_stack.push_free_vmabuffer(
-        allocator,
-        scratchBuffer,
-        scratchAllocation
-    );
+    destructor_stack.push_free_vmabuffer( allocator, scratchBuffer, scratchAllocation );
 
     VkBufferDeviceAddressInfo scratchAddressInfo = {
         .sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO,
@@ -344,11 +336,7 @@ void alloc_tlas(
         &instance_allocation,
         &instance_alloc_info
     );
-    destructor_stack.push_free_vmabuffer(
-        allocator,
-        instance_buffer,
-        instance_allocation
-    );
+    destructor_stack.push_free_vmabuffer( allocator, instance_buffer, instance_allocation );
 
     memcpy( instance_alloc_info.pMappedData, instances.data( ), instanceBufferCI.size );
     vmaFlushAllocation( allocator, instance_allocation, 0, instanceBufferCI.size );
@@ -433,11 +421,7 @@ void alloc_tlas(
         &tlas.allocation,
         nullptr
     );
-    destructor_stack.push_free_vmabuffer(
-        allocator,
-        tlas.buffer,
-        tlas.allocation
-    );
+    destructor_stack.push_free_vmabuffer( allocator, tlas.buffer, tlas.allocation );
 
     VkBufferDeviceAddressInfo tlasAddressInfo = {
         .sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO,
@@ -470,11 +454,7 @@ void alloc_tlas(
         &scratchAllocation,
         nullptr
     );
-    destructor_stack.push_free_vmabuffer(
-        allocator,
-        scratchBuffer,
-        scratchAllocation
-    );
+    destructor_stack.push_free_vmabuffer( allocator, scratchBuffer, scratchAllocation );
 
     // 3. Get the raw device address
     VkBufferDeviceAddressInfo scratchAddressInfo = {

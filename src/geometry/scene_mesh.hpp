@@ -32,7 +32,10 @@ struct Mesh {
     };
 
     std::array<VkVertexInputAttributeDescription, 4> attribute_descriptions = { {
-        { 0, gpu::binding::VERTEX_BUFFER, VK_FORMAT_R32G32B32_SFLOAT, offsetof( Vertex, position ) },
+        { 0,
+          gpu::binding::VERTEX_BUFFER,
+          VK_FORMAT_R32G32B32_SFLOAT,
+          offsetof( Vertex, position ) },
         { 1, gpu::binding::VERTEX_BUFFER, VK_FORMAT_R32G32B32_SFLOAT, offsetof( Vertex, normal ) },
         { 2, gpu::binding::VERTEX_BUFFER, VK_FORMAT_R32G32B32_SFLOAT, offsetof( Vertex, tangent ) },
         { 3, gpu::binding::VERTEX_BUFFER, VK_FORMAT_R32G32_SFLOAT, offsetof( Vertex, uv ) },

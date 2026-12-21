@@ -29,7 +29,6 @@ struct DestructorStack {
 
     void
     push_free_vmabuffer( const VmaAllocator allocator, VkBuffer buffer, VmaAllocation allocation );
-    
 
     void
     push_free_vmaimage( const VmaAllocator allocator, VkImage image, VmaAllocation allocation );

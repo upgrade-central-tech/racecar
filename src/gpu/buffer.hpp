@@ -1,8 +1,8 @@
 #pragma once
 
 #include "common.hpp"
-#include "vma.hpp"
 #include "resource_state.hpp"
+#include "vma.hpp"
 
 namespace racecar::gpu {
 

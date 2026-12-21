@@ -3,10 +3,9 @@
 #include "../engine/destructor_stack.hpp"
 #include "../exception.hpp"
 #include "vma.hpp"
-
-#include <SDL3/SDL_video.h>
 #include "vulkan_hpp.hpp"
 
+#include <SDL3/SDL_video.h>
 #include <glm/glm.hpp>
 
 #if RACECAR_MACOS

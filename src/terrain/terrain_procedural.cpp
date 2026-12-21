@@ -97,8 +97,11 @@ RoadSample sample_road(
         glm::vec2 p1 = glm::vec2( spline_positions[i + 1].x, spline_positions[i + 1].z ) - world_xz;
         glm::vec2 p2 = glm::vec2( spline_positions[i + 2].x, spline_positions[i + 2].z ) - world_xz;
 
-        ClosestPointData closest =
-            closest_point_on_quadratic_bezier( 0.5f * ( p0 + p1 ), p1, 0.5f * ( p1 + p2 ) );
+        ClosestPointData closest = closest_point_on_quadratic_bezier(
+            0.5f * ( p0 + p1 ),
+            p1,
+            0.5f * ( p1 + p2 )
+        );
 
         if ( closest.dist_sq < min_dist_sq ) {
             float t = closest.t;

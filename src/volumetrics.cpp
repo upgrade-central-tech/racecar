@@ -11,10 +11,10 @@
 #include "engine/state.hpp"
 #include "engine/task_list.hpp"
 #include "geometry/quad.hpp"
-#include "settings.h"
 #include "gpu/common.hpp"
 #include "gpu/create.hpp"
 #include "gpu/utility.hpp"
+#include "settings.h"
 
 #include <glm/gtc/constants.hpp>
 #include <vulkan/vulkan_core.h>

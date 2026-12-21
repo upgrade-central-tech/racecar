@@ -1,8 +1,8 @@
 #include "state.hpp"
 
 #include "../constants.hpp"
-#include "../log.hpp"
 #include "../gpu/create.hpp"
+#include "../log.hpp"
 
 #include <algorithm>
 #include <functional>

@@ -1,7 +1,7 @@
 #include "pipeline.hpp"
 
-#include "../log.hpp"
 #include "../gpu/create.hpp"
+#include "../log.hpp"
 #include "state.hpp"
 
 #include <vulkan/vulkan_core.h>
