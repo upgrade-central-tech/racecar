@@ -58,12 +58,6 @@ void update_descriptor_set_const_storage_buffer(
     DescriptorSet& desc_set, const gpu::AllocatedBuffer& storage_buffer, int binding_idx
 );
 
-void update_descriptor_set_storage_buffer_per_frame(
-    DescriptorSet& desc_set,
-    const std::vector<gpu::AllocatedBuffer>& storage_buffers,
-    int binding_idx
-);
-
 void update_descriptor_set_image_array(
     DescriptorSet& desc_set,
     const std::vector<const Image*>& imgs,

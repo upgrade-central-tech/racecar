@@ -16,21 +16,12 @@ constexpr uint32_t DISPLACE_GROUP_SIZE = 8;
 
 void create_mesh_buffers( TerrainRayTracingInfo* info )
 {
-    const engine::State& engine = engine::State::GetConst( );
-
-    info->dynamic_terrain_mesh_buffer.clear( );
-    info->dynamic_terrain_mesh_buffer.reserve( engine.frame_overlap );
-
-    for ( uint32_t i = 0; i < engine.frame_overlap; ++i ) {
-        info->dynamic_terrain_mesh_buffer.push_back(
-            gpu::create_buffer(
-                sizeof( TerrainRTVertex ) * TERRAIN_RT_VERTEX_COUNT,
-                VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT |
-                    VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR,
-                VMA_MEMORY_USAGE_GPU_ONLY
-            )
-        );
-    }
+    info->dynamic_terrain_mesh_buffer = gpu::create_buffer(
+        sizeof( TerrainRTVertex ) * TERRAIN_RT_VERTEX_COUNT,
+        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT |
+            VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR,
+        VMA_MEMORY_USAGE_GPU_ONLY
+    );
 }
 
 void create_grid_uniform( TerrainRayTracingInfo* info )
@@ -109,7 +100,7 @@ void create_descriptor_sets( TerrainRayTracingInfo* info )
         0
     );
 
-    engine::update_descriptor_set_storage_buffer_per_frame(
+    engine::update_descriptor_set_const_storage_buffer(
         info->mesh_buffer_desc_set,
         info->dynamic_terrain_mesh_buffer,
         0
@@ -256,7 +247,7 @@ void create_acceleration_structures( TerrainRayTracingInfo* info )
             info->dynamic_terrain_blas[i],
             vulkan.ray_tracing_properties,
             {
-                .vertex_buffer = info->dynamic_terrain_mesh_buffer[i].handle,
+                .vertex_buffer = info->dynamic_terrain_mesh_buffer.handle,
                 .index_buffer = info->terrain_index_buffer.handle,
                 .max_vertex = TERRAIN_RT_VERTEX_COUNT - 1,
                 .index_count = TERRAIN_RT_INDEX_COUNT,

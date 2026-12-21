@@ -9,9 +9,8 @@ namespace racecar::engine {
 
 struct BufferBarrier {
     /// The buffer to surround the barrier
-    /// Per-frame resource
     /// Non-owning. Must outlive the task list.
-    const std::vector<gpu::AllocatedBuffer>* buffer = nullptr;
+    const gpu::AllocatedBuffer* buffer = nullptr;
 
     /// the stage that the previous commands must reach
     vk::PipelineStageFlags2 src_stage;
@@ -25,7 +24,7 @@ struct BufferBarrier {
     /// the data read type that the following commands will read it through
     vk::AccessFlags2 dst_access;
 
-    VkBufferMemoryBarrier2 get_vk( size_t idx ) const;
+    VkBufferMemoryBarrier2 get_vk( ) const;
 };
 
 struct ImageBarrier {
