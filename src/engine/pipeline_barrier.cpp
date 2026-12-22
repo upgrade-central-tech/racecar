@@ -89,4 +89,51 @@ VkImageMemoryBarrier2 ImageBarrier::get_vk( ) const
     };
 }
 
+void append_buffer_barriers(PipelineBarrierDescriptor* barrier, std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState>& buffer_target_states)
+{
+    for ( auto& [buffer, tgt_state] : buffer_target_states ) {
+        // set up barrier.label
+
+        BufferBarrier buf_barrier;
+
+        bool has_write = static_cast<bool>(
+            ( buffer->resource_state.access | tgt_state.access ) &
+            ( vk::AccessFlagBits2::eShaderWrite | vk::AccessFlagBits2::eShaderStorageWrite |
+              vk::AccessFlagBits2::eTransferWrite )
+        );
+
+        // RAR
+        if ( !has_write ) {
+            // check if our tgt state is covered:
+            bool covered_access = ( buffer->resource_state.access & tgt_state.access ) ==
+                tgt_state.access;
+            bool covered_pipeline_stages = ( buffer->resource_state.pipeline_stages &
+                                             tgt_state.pipeline_stages ) ==
+                tgt_state.pipeline_stages;
+
+            if ( covered_access && covered_pipeline_stages ) {
+                continue;
+            }
+        }
+
+        buf_barrier = {
+            .buffer = buffer,
+            .src_stage = buffer->resource_state.pipeline_stages,
+            .src_access = buffer->resource_state.access,
+            .dst_stage = tgt_state.pipeline_stages,
+            .dst_access = tgt_state.access,
+        };
+
+        barrier->buffer_barriers.push_back( buf_barrier );
+
+        if ( !has_write ) {
+            buffer->resource_state.access |= tgt_state.access;
+            buffer->resource_state.pipeline_stages |= tgt_state.pipeline_stages;
+        } else {
+            buffer->resource_state.access = tgt_state.access;
+            buffer->resource_state.pipeline_stages = tgt_state.pipeline_stages;
+        }
+    }
+}
+
 } // namespace racecar

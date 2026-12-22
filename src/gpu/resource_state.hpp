@@ -26,6 +26,8 @@ struct ResourceState {
 
     vk::AccessFlags2 access;
     vk::PipelineStageFlags2 pipeline_stages;
+
+    void append(ResourceType type, vk::AccessFlags2 access_flags, vk::PipelineStageFlags2 pipeline_stage_flags);
 };
 
 // helper function
@@ -33,5 +35,9 @@ ResourceType get_descriptor_resource_type(VkDescriptorType type);
 
 // helper, but not exact e.g. RWTextures
 ResourceAccessState get_descriptor_resource_access_state(VkDescriptorType type);
+
+vk::PipelineStageFlags2 get_shader_pipeline_stages( VkShaderStageFlags shader_stages );
+
+vk::AccessFlags2 get_vk_shader_access_flags( ResourceAccessState access_state );
 
 }

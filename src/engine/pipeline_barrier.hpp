@@ -87,4 +87,6 @@ constexpr VkImageSubresourceRange VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_DEPTH = {
     .layerCount = 1,
 };
 
+void append_buffer_barriers(PipelineBarrierDescriptor* pipeline_barrier, std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState>& buffer_target_states);
+
 }

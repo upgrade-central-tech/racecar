@@ -4,10 +4,26 @@
 #include "../gpu/utility.hpp"
 #include "../imgui/imgui.h"
 #include "../imgui/imgui_impl_vulkan.h"
+#include "compute_task.hpp"
+#include "descriptor_set.hpp"
+#include "draw_task.hpp"
+#include "engine/gfx_task.hpp"
+#include "engine/pipeline_barrier.hpp"
+#include "gpu/buffer.hpp"
+#include "gpu/resource_state.hpp"
+#include "log.hpp"
+#include "pipeline_barrier.hpp"
+#include "state.hpp"
 #include "task_list.hpp"
 
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
+#include <vulkan/vulkan_core.h>
+#include <vulkan/vulkan_enums.hpp>
+
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
 
 namespace racecar::engine {
 
@@ -79,6 +95,45 @@ void begin_frame( )
     vkResetCommandBuffer( frame.start_cmdbuf, 0 );
     vkResetCommandBuffer( frame.render_cmdbuf, 0 );
     vkResetCommandBuffer( frame.end_cmdbuf, 0 );
+}
+
+template <Task::Type TYPE>
+void populate_desc_set_buffer_target_states(
+    const std::vector<DescriptorSet*>& descriptor_sets,
+    std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState>& buffer_target_states
+)
+{
+    static_assert( TYPE == Task::GFX || TYPE == Task::COMP );
+
+    size_t frame_number = engine::State::GetConst( ).get_frame_index( );
+
+    for ( DescriptorSet* desc_set : descriptor_sets ) {
+        for ( DescriptorResourceEntry& entry :
+              desc_set->descriptor_resource_tables[frame_number].entries ) {
+            for ( size_t i = 0; i < entry.buffers.size( ); i++ ) {
+                if ( entry.buffers[i] == nullptr ) {
+                    // unbound, we should log this
+                    continue;
+                }
+
+                vk::AccessFlags2 access_flags;
+                vk::PipelineStageFlags2 pipeline_stage_flags;
+
+                if constexpr ( TYPE == Task::GFX ) {
+                    access_flags = gpu::get_vk_shader_access_flags( entry.access_state[i] );
+                    pipeline_stage_flags = gpu::get_shader_pipeline_stages(
+                        desc_set->shader_stage_flags & VK_SHADER_STAGE_ALL_GRAPHICS
+                    );
+                } else if constexpr ( TYPE == Task::COMP ) {
+                    access_flags = gpu::get_vk_shader_access_flags( entry.access_state[i] );
+                    pipeline_stage_flags = vk::PipelineStageFlagBits2::eComputeShader;
+                }
+
+                gpu::ResourceState& state = buffer_target_states[entry.buffers[i]];
+                state.append( gpu::ResourceType::Buffer, access_flags, pipeline_stage_flags );
+            }
+        }
+    }
 }
 
 void execute( TaskList& task_list, const gui::Gui& gui )
@@ -179,6 +234,17 @@ void execute( TaskList& task_list, const gui::Gui& gui )
         for ( task_ptr = 0; task_ptr < task_list.tasks.size( ); task_ptr++ ) {
             Task& task = task_list.tasks[task_ptr];
 
+            bool should_run = is_task_enabled( task );
+
+            if ( should_run && task.type != Task::CPU_CALL && task.type != Task::GPU_CALL ) {
+                // Brain-dead solution. We need to ensure the pointers advance
+                if ( task.is_single_run && task.is_ran ) {
+                    should_run = false;
+                } else if ( task.predicate != nullptr && !task.predicate( ) ) {
+                    should_run = false;
+                }
+            }
+
 #if 0
             // I'm leaving this chunk of code here in-case we want to loop back to its
             // ideas for refactoring later on. For now, the O(n) search work just fine as long
@@ -192,7 +258,7 @@ void execute( TaskList& task_list, const gui::Gui& gui )
             if ( search != task_list.pipeline_barriers.end() ) {
                 run_pipeline_barrier( ( *search ).second, frame.render_cmdbuf );
             }
-#else
+#elif 0
             // Current implementation only handles 1 pipeline barrier for a given task_ptr.
             // Builder design assumes that you can append several, but that's not handled.
 
@@ -204,21 +270,69 @@ void execute( TaskList& task_list, const gui::Gui& gui )
                     run_pipeline_barrier( barrier, frame.render_cmdbuf );
                 }
             }
+#else
+            // new pipeline barrier gen method
+            // we will clean up this code later
+            // i don't like this either
+
+            PipelineBarrierDescriptor barrier;
+            // set up label
+
+            if ( should_run && task.type == Task::GFX ) {
+                // desc sets
+                GfxTask& gfx_task = task_list.gfx_tasks[gfx_ptr];
+
+                std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState> buffer_target_states;
+
+                for ( DrawTask& draw_task : gfx_task.draw_tasks ) {
+                    populate_desc_set_buffer_target_states<Task::Type::GFX>(
+                        draw_task.descriptor_sets,
+                        buffer_target_states
+                    );
+
+                    gpu::AllocatedBuffer* index_buf = draw_task.draw_resource_descriptor
+                                                          .index_buffer;
+                    gpu::ResourceState& tgt_state = buffer_target_states[index_buf];
+                    tgt_state.append(
+                        gpu::ResourceType::Buffer,
+                        vk::AccessFlagBits2::eIndexRead,
+                        vk::PipelineStageFlagBits2::eIndexInput
+                    );
+
+                    for ( gpu::AllocatedBuffer* vertex_attrib_buf :
+                          draw_task.draw_resource_descriptor.vertex_buffers ) {
+                        gpu::ResourceState& tgt_state = buffer_target_states[vertex_attrib_buf];
+                        tgt_state.append(
+                            gpu::ResourceType::Buffer,
+                            vk::AccessFlagBits2::eVertexAttributeRead,
+                            vk::PipelineStageFlagBits2::eVertexAttributeInput
+                        );
+                    }
+                }
+
+                append_buffer_barriers( &barrier, buffer_target_states );
+            } else if ( should_run && task.type == Task::COMP ) {
+                ComputeTask& comp_task = task_list.cs_tasks[cs_ptr];
+
+                std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState> buffer_target_states;
+
+                populate_desc_set_buffer_target_states<Task::Type::COMP>(
+                    comp_task.descriptor_sets,
+                    buffer_target_states
+                );
+
+                append_buffer_barriers( &barrier, buffer_target_states );
+            }
+
+            if ( !barrier.buffer_barriers.empty( ) ) {
+                run_pipeline_barrier( barrier, frame.render_cmdbuf );
+            }
 #endif
             switch ( task.type ) {
             case Task::GFX: {
                 GfxTask& gfx_task = task_list.gfx_tasks[gfx_ptr++];
 
-                if ( !is_task_enabled( task ) ) {
-                    break;
-                }
-
-                // Brain-dead solution. We need to ensure the pointers advance
-                if ( task.is_single_run && task.is_ran ) {
-                    break;
-                }
-
-                if ( task.predicate != nullptr && !task.predicate( ) ) {
+                if ( !should_run ) {
                     break;
                 }
 
@@ -231,16 +345,7 @@ void execute( TaskList& task_list, const gui::Gui& gui )
             case Task::COMP: {
                 ComputeTask& cs_task = task_list.cs_tasks[cs_ptr++];
 
-                if ( !is_task_enabled( task ) ) {
-                    break;
-                }
-
-                // Brain-dead solution. We need to ensure the pointers advance
-                if ( task.is_single_run && task.is_ran ) {
-                    break;
-                }
-
-                if ( task.predicate != nullptr && !task.predicate( ) ) {
+                if ( !should_run ) {
                     break;
                 }
 
@@ -253,16 +358,7 @@ void execute( TaskList& task_list, const gui::Gui& gui )
             case Task::BLIT: {
                 BlitTask& blit_task = task_list.blit_tasks[blit_ptr++];
 
-                if ( !is_task_enabled( task ) ) {
-                    break;
-                }
-
-                // Brain-dead solution. We need to ensure the pointers advance
-                if ( task.is_single_run && task.is_ran ) {
-                    break;
-                }
-
-                if ( task.predicate != nullptr && !task.predicate( ) ) {
+                if ( !should_run ) {
                     break;
                 }
 
@@ -279,7 +375,7 @@ void execute( TaskList& task_list, const gui::Gui& gui )
             case Task::CPU_CALL: {
                 CPUTask& descriptor_task = task_list.cpu_tasks[cpu_ptr++];
 
-                if ( !is_task_enabled( task ) ) {
+                if ( !should_run ) {
                     break;
                 }
 
@@ -291,7 +387,7 @@ void execute( TaskList& task_list, const gui::Gui& gui )
             case Task::GPU_CALL: {
                 GPUTask& gpu_task = task_list.gpu_tasks[gpu_ptr++];
 
-                if ( !is_task_enabled( task ) ) {
+                if ( !should_run ) {
                     break;
                 }
 
