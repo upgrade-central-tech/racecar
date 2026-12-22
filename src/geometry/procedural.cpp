@@ -137,6 +137,11 @@ engine::Image generate_glint_noise( )
                 VK_IMAGE_ASPECT_COLOR_BIT
             );
         } );
+
+        engine::set_image_layout_state(
+            glint_noise_texture,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+        );
     }
 
     return glint_noise_texture;

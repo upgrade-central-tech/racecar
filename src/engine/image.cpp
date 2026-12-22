@@ -552,8 +552,13 @@ void initialize_image_layout( Image& image, VkImageLayout layout )
         );
     } );
 
-    for ( size_t i = 0; i < image.mip_states.size( ); i++ ) {
-        image.mip_states[i].layout = static_cast<vk::ImageLayout>( layout );
+    set_image_layout_state( image, layout );
+}
+
+void set_image_layout_state( Image& image, VkImageLayout layout )
+{
+    for ( gpu::ResourceState& mip_state : image.mip_states ) {
+        mip_state.layout = static_cast<vk::ImageLayout>( layout );
     }
 }
 

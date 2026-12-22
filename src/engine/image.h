@@ -75,4 +75,6 @@ Image create_image_from_load(
 /// For images whose contents must survive across frames (AA)
 void initialize_image_layout( Image& image, VkImageLayout layout );
 
+void set_image_layout_state( Image& image, VkImageLayout layout );
+
 } // namespace racecar::engine

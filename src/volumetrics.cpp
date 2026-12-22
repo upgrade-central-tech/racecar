@@ -212,6 +212,11 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
                 VK_IMAGE_ASPECT_COLOR_BIT
             );
         } );
+
+        engine::set_image_layout_state(
+            volumetric.cumulus_map,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+        );
     }
 
     // Low frequency noise map generation
@@ -296,6 +301,11 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
                 VK_IMAGE_ASPECT_COLOR_BIT
             );
         } );
+
+        engine::set_image_layout_state(
+            volumetric.low_freq_noise,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+        );
     }
 
     // high frequency noise map generation
@@ -380,6 +390,11 @@ bool generate_noise( [[maybe_unused]] Volumetric& volumetric )
                 VK_IMAGE_ASPECT_COLOR_BIT
             );
         } );
+
+        engine::set_image_layout_state(
+            volumetric.high_freq_noise,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+        );
     }
 
     return true;

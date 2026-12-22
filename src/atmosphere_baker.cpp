@@ -160,6 +160,8 @@ void atmosphere_baker_precompute( AtmosphereBaker& atms_baker, VkCommandBuffer p
         VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
         VK_IMAGE_ASPECT_COLOR_BIT
     );
+
+    engine::set_image_layout_state( atms_baker.octahedral_sky, VK_IMAGE_LAYOUT_GENERAL );
 }
 
 void compute_octahedral_sky( AtmosphereBaker& atms_baker, engine::TaskList& task_list )
