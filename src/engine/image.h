@@ -2,6 +2,7 @@
 
 #include "../engine/state.hpp"
 #include "../gpu/buffer.hpp"
+#include "../gpu/resource_state.hpp"
 #include "../gpu/vma.hpp"
 
 #include <volk.h>
@@ -23,6 +24,8 @@ struct Image {
     VkFormat image_format = VK_FORMAT_UNDEFINED;
 
     std::vector<VkImageView> mip_levels;
+
+    std::vector<gpu::ResourceState> mip_states;
 
     Image( ) = default;
 

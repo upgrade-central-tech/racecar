@@ -4,6 +4,7 @@
 #include "image.h"
 
 #include <vector>
+#include <unordered_map>
 
 namespace racecar::engine {
 
@@ -87,6 +88,14 @@ constexpr VkImageSubresourceRange VK_IMAGE_SUBRESOURCE_RANGE_DEFAULT_DEPTH = {
     .layerCount = 1,
 };
 
-void append_buffer_barriers(PipelineBarrierDescriptor* pipeline_barrier, std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState>& buffer_target_states);
+void append_buffer_barriers(
+    PipelineBarrierDescriptor* pipeline_barrier,
+    std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState>& buffer_target_states
+);
+
+void append_image_barriers(
+    PipelineBarrierDescriptor* barrier,
+    std::unordered_map<Image*, std::vector<gpu::ResourceState>>& image_mip_target_states
+);
 
 }

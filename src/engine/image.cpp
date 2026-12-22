@@ -1,11 +1,14 @@
 #include "image.h"
 
 #include "../gpu/create.hpp"
+#include "../gpu/resource_state.hpp"
 #include "../gpu/utility.hpp"
 #include "../log.hpp"
 #include "imm_submit.hpp"
 
 #include <stb_image.h>
+#include <vulkan/vulkan_core.h>
+#include <vulkan/vulkan_enums.hpp>
 
 namespace racecar::engine {
 
@@ -241,6 +244,16 @@ Image allocate_vma_image(
             .push( vulkan.device, allocated_image.image_view, vkDestroyImageView );
     }
 
+    allocated_image.mip_states.resize( mip_levels );
+    for ( size_t mip = 0; mip < mip_levels; mip++ ) {
+        allocated_image.mip_states[mip] = {
+            .type = gpu::ResourceType::Image,
+            .layout = vk::ImageLayout::eUndefined,
+            .access = vk::AccessFlagBits2::eNone,
+            .pipeline_stages = vk::PipelineStageFlagBits2::eNone,
+        };
+    }
+
     return allocated_image;
 }
 
@@ -423,6 +436,10 @@ Image create_image_from_data(
                     aspect_flags
                 );
             }
+
+            for ( size_t i = 0; i < new_image.mip_states.size( ); i++ ) {
+                new_image.mip_states[i].layout = vk::ImageLayout::eShaderReadOnlyOptimal;
+            }
         } );
     } catch ( const Exception& ex ) {
         log::error( "[Image] Error occurred: {}", ex.what( ) );
@@ -534,6 +551,10 @@ void initialize_image_layout( Image& image, VkImageLayout layout )
             VK_IMAGE_ASPECT_COLOR_BIT
         );
     } );
+
+    for ( size_t i = 0; i < image.mip_states.size( ); i++ ) {
+        image.mip_states[i].layout = static_cast<vk::ImageLayout>( layout );
+    }
 }
 
 } // namespace racecar::engine

@@ -21,6 +21,7 @@
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 
+#include <cstddef>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -98,9 +99,10 @@ void begin_frame( )
 }
 
 template <Task::Type TYPE>
-void populate_desc_set_buffer_target_states(
+void populate_desc_set_target_states(
     const std::vector<DescriptorSet*>& descriptor_sets,
-    std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState>& buffer_target_states
+    std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState>& buffer_target_states,
+    std::unordered_map<Image*, std::vector<gpu::ResourceState>>& image_mip_target_states
 )
 {
     static_assert( TYPE == Task::GFX || TYPE == Task::COMP );
@@ -131,6 +133,70 @@ void populate_desc_set_buffer_target_states(
 
                 gpu::ResourceState& state = buffer_target_states[entry.buffers[i]];
                 state.append( gpu::ResourceType::Buffer, access_flags, pipeline_stage_flags );
+            }
+
+            for ( size_t i = 0; i < entry.images.size( ); i++ ) {
+                ImageData& img_data = entry.images[i];
+
+                if ( img_data.image == nullptr ) {
+                    // unbound, we should log this
+                    continue;
+                }
+
+                vk::ImageLayout layout;
+                vk::AccessFlags2 access_flags;
+                vk::PipelineStageFlags2 pipeline_stage_flags;
+
+                if constexpr ( TYPE == Task::GFX ) {
+                    access_flags = gpu::get_vk_shader_access_flags( entry.access_state[i] );
+                    pipeline_stage_flags = gpu::get_shader_pipeline_stages(
+                        desc_set->shader_stage_flags & VK_SHADER_STAGE_ALL_GRAPHICS
+                    );
+                } else if constexpr ( TYPE == Task::COMP ) {
+                    access_flags = gpu::get_vk_shader_access_flags( entry.access_state[i] );
+                    pipeline_stage_flags = vk::PipelineStageFlagBits2::eComputeShader;
+                }
+                layout = static_cast<vk::ImageLayout>( img_data.layout );
+
+                std::vector<gpu::ResourceState>&
+                    mip_resource_states = image_mip_target_states[img_data.image];
+
+                // first time requesting
+                if ( mip_resource_states.empty( ) ) {
+                    mip_resource_states.resize( img_data.image->mip_states.size( ) );
+                }
+
+                if ( img_data.range.baseMipLevel + img_data.range.levelCount >
+                     mip_resource_states.size( ) ) {
+                    log::error(
+                        "[Descriptor Set Image Barrier] Image mip range [{}, {}) exceeds its {} "
+                        "tracked mip states, skipping",
+                        img_data.range.baseMipLevel,
+                        img_data.range.baseMipLevel + img_data.range.levelCount,
+                        mip_resource_states.size( )
+                    );
+                    continue;
+                }
+
+                for ( size_t mip = img_data.range.baseMipLevel;
+                      mip < img_data.range.baseMipLevel + img_data.range.levelCount;
+                      mip++ ) {
+                    gpu::ResourceState& tgt_state = mip_resource_states[mip];
+                    if ( layout != vk::ImageLayout::eUndefined ) {
+                        if ( tgt_state.layout != vk::ImageLayout::eUndefined &&
+                             tgt_state.layout != layout ) {
+                            // error, trying to bind the image twice in two diff layouts
+                            log::error(
+                                "[Descriptor Set Image Barrier] Attempting to bind an image twice "
+                                "in two different layouts"
+                            );
+                        }
+
+                        tgt_state.layout = layout;
+                    }
+                    tgt_state
+                        .append( gpu::ResourceType::Image, access_flags, pipeline_stage_flags );
+                }
             }
         }
     }
@@ -283,11 +349,16 @@ void execute( TaskList& task_list, const gui::Gui& gui )
                 GfxTask& gfx_task = task_list.gfx_tasks[gfx_ptr];
 
                 std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState> buffer_target_states;
+                std::unordered_map<Image*, std::vector<gpu::ResourceState>> image_target_states;
+
+                bool has_blend = false;
+                bool has_depth_test = false;
 
                 for ( DrawTask& draw_task : gfx_task.draw_tasks ) {
-                    populate_desc_set_buffer_target_states<Task::Type::GFX>(
+                    populate_desc_set_target_states<Task::Type::GFX>(
                         draw_task.descriptor_sets,
-                        buffer_target_states
+                        buffer_target_states,
+                        image_target_states
                     );
 
                     gpu::AllocatedBuffer* index_buf = draw_task.draw_resource_descriptor
@@ -308,23 +379,154 @@ void execute( TaskList& task_list, const gui::Gui& gui )
                             vk::PipelineStageFlagBits2::eVertexAttributeInput
                         );
                     }
+
+                    has_blend = has_blend || draw_task.pipeline.blend;
+                    has_depth_test = has_depth_test || draw_task.pipeline.depth_test;
+                }
+
+                for ( Image* color_attachment : gfx_task.color_attachments ) {
+                    if ( color_attachment->mip_states.empty( ) ) {
+                        log::error(
+                            "[Descriptor Set Image Barrier] Attempting to bind uninitialized image "
+                            "as color attachment"
+                        );
+                        continue;
+                    }
+
+                    // color attachments can only be one mip, and rn its fixed to mip 0
+                    std::vector<gpu::ResourceState>&
+                        tgt_state = image_target_states[color_attachment];
+
+                    if ( tgt_state.empty( ) ) {
+                        tgt_state.resize( color_attachment->mip_states.size( ) );
+                    } else {
+                        // if someone has already set it
+                        if ( tgt_state[0].layout != vk::ImageLayout::eUndefined ) {
+                            log::error(
+                                "[Descriptor Set Image Barrier] Attempting to bind an image as a "
+                                "color attachment as well as in a descriptor set"
+                            );
+                        }
+                    }
+
+                    vk::AccessFlags2 tgt_access_flags = vk::AccessFlagBits2::eColorAttachmentWrite;
+                    if ( has_blend || !gfx_task.clear_color ) {
+                        tgt_access_flags |= vk::AccessFlagBits2::eColorAttachmentRead;
+                    }
+
+                    tgt_state[0].append(
+                        gpu::ResourceType::Image,
+                        tgt_access_flags,
+                        vk::PipelineStageFlagBits2::eColorAttachmentOutput
+                    );
+                    tgt_state[0].layout = vk::ImageLayout::eColorAttachmentOptimal;
+                }
+
+                Image* depth_attachment = gfx_task.depth_image;
+                if ( depth_attachment == nullptr ) {
+
+                } else if ( depth_attachment->mip_states.empty( ) ) {
+                    log::error(
+                        "[Descriptor Set Image Barrier] Attempting to bind uninitialized image "
+                        "as depth attachment"
+                    );
+                } else {
+                    std::vector<gpu::ResourceState>&
+                        tgt_state = image_target_states[depth_attachment];
+
+                    if ( tgt_state.empty( ) ) {
+                        tgt_state.resize( depth_attachment->mip_states.size( ) );
+                    } else {
+                        // if someone has already set it
+                        if ( tgt_state[0].layout != vk::ImageLayout::eUndefined ) {
+                            log::error(
+                                "[Descriptor Set Image Barrier] Attempting to bind an image as a "
+                                "depth attachment as well as in a descriptor set"
+                            );
+                        }
+                    }
+
+                    vk::AccessFlags2
+                        tgt_access_flags = vk::AccessFlagBits2::eDepthStencilAttachmentWrite;
+                    if ( !gfx_task.clear_depth || has_depth_test ) {
+                        tgt_access_flags |= vk::AccessFlagBits2::eDepthStencilAttachmentRead;
+                    }
+
+                    tgt_state[0].append(
+                        gpu::ResourceType::Image,
+                        tgt_access_flags,
+                        vk::PipelineStageFlagBits2::eEarlyFragmentTests |
+                            vk::PipelineStageFlagBits2::eLateFragmentTests
+                    );
+                    tgt_state[0].layout = vk::ImageLayout::eDepthAttachmentOptimal;
                 }
 
                 append_buffer_barriers( &barrier, buffer_target_states );
+                append_image_barriers( &barrier, image_target_states );
             } else if ( should_run && task.type == Task::COMP ) {
                 ComputeTask& comp_task = task_list.cs_tasks[cs_ptr];
 
                 std::unordered_map<gpu::AllocatedBuffer*, gpu::ResourceState> buffer_target_states;
+                std::unordered_map<Image*, std::vector<gpu::ResourceState>> image_target_states;
 
-                populate_desc_set_buffer_target_states<Task::Type::COMP>(
+                populate_desc_set_target_states<Task::Type::COMP>(
                     comp_task.descriptor_sets,
-                    buffer_target_states
+                    buffer_target_states,
+                    image_target_states
                 );
 
                 append_buffer_barriers( &barrier, buffer_target_states );
+                append_image_barriers( &barrier, image_target_states );
+            } else if ( should_run && task.type == Task::BLIT ) {
+                BlitTask& blit_task = task_list.blit_tasks[blit_ptr];
+
+                std::unordered_map<Image*, std::vector<gpu::ResourceState>> image_target_states;
+
+                auto add_blit_image = [&]( Image* image,
+                                           vk::ImageLayout layout,
+                                           vk::AccessFlags2 access ) {
+                    if ( image == nullptr ) {
+                        return;
+                    }
+
+                    if ( image->mip_states.empty( ) ) {
+                        log::error(
+                            "[Blit Image Barrier] Attempting to blit an uninitialized image"
+                        );
+                        return;
+                    }
+
+                    std::vector<gpu::ResourceState>& tgt_state = image_target_states[image];
+
+                    if ( tgt_state.empty( ) ) {
+                        tgt_state.resize( image->mip_states.size( ) );
+                    } else if ( tgt_state[0].layout != vk::ImageLayout::eUndefined ) {
+                        log::error( "[Blit Image Barrier] Attempting to blit an image to itself" );
+                    }
+
+                    tgt_state[0].append(
+                        gpu::ResourceType::Image,
+                        access,
+                        vk::PipelineStageFlagBits2::eBlit
+                    );
+                    tgt_state[0].layout = layout;
+                };
+
+                add_blit_image(
+                    blit_task.in_color,
+                    vk::ImageLayout::eTransferSrcOptimal,
+                    vk::AccessFlagBits2::eTransferRead
+                );
+                add_blit_image(
+                    blit_task.out_color,
+                    vk::ImageLayout::eTransferDstOptimal,
+                    vk::AccessFlagBits2::eTransferWrite
+                );
+
+                append_image_barriers( &barrier, image_target_states );
             }
 
-            if ( !barrier.buffer_barriers.empty( ) ) {
+            if ( !barrier.buffer_barriers.empty( ) || !barrier.image_barriers.empty( ) ) {
                 run_pipeline_barrier( barrier, frame.render_cmdbuf );
             }
 #endif

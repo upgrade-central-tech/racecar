@@ -10,6 +10,10 @@ namespace racecar::engine {
 struct Pipeline {
     VkPipeline handle = nullptr;
     VkPipelineLayout layout = nullptr;
+
+    // need to start storing some state
+    bool blend = false;
+    bool depth_test = false;
 };
 
 constexpr std::string_view DEFAULT_VERTEX_ENTRY_NAME = "vs_main";

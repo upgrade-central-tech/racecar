@@ -216,6 +216,9 @@ Pipeline create_gfx_pipeline(
     );
     vulkan.destructor_stack.push( vulkan.device, gfx_pipeline.handle, vkDestroyPipeline );
 
+    gfx_pipeline.blend = blend;
+    gfx_pipeline.depth_test = depth_test;
+
     return gfx_pipeline;
 }
 
